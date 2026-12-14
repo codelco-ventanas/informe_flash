@@ -735,6 +735,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .pk-go{color:var(--muted-2)}
 .pk-go svg{width:18px;height:18px}
 .pk-load{padding:26px;text-align:center;color:var(--slate);font-size:13px;line-height:1.6}
+.pk-det{margin-top:10px;font-size:11px;color:var(--muted-2);word-break:break-word}
 /* --- Eliminar informe (protegido por contraseña) --- */
 .pk-del{flex:none;background:#fff;border:1px solid var(--line);color:var(--muted-2);border-radius:9px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s;padding:0}
 .pk-del:hover{border-color:var(--red-2);background:#fef2f2;color:var(--red-2)}
@@ -1759,6 +1760,19 @@ async function generarInforme(){
 }
 
 /* ---------- CORREGIR / DESCARGAR INFORMES GUARDADOS ---------- */
+/* Lecturas a la base con reintento: si Supabase o la red fallan un momento (sin respuesta o error 5xx),
+   se reintenta 2 veces antes de avisar. Solo para LECTURAS: emitir, actualizar y eliminar nunca se repiten solos. */
+async function rpcLectura(fn,args){
+  let r=null;
+  for(let i=0;i<3;i++){
+    try{r=await SB.rpc(fn,args);}catch(e){r={data:null,error:{message:String((e&&e.message)||e)},status:0};}
+    const st=(r&&r.status)||0,transitorio=!!(r&&r.error)&&(!r.error.code||st===0||st>=500);
+    if(!transitorio)return r;
+    if(i<2)await new Promise(ok=>setTimeout(ok,i?2500:1200));
+  }
+  return r;
+}
+function textoError(e){return String((e&&e.message)||e||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,160);}
 let _pkModo="corregir";
 const SUB_CORREGIR='Elige el informe a corregir. Se cargarán todos sus antecedentes; al guardar, se sobrescribe manteniendo su mismo número.<br>El ícono <b>⤓</b> descarga su PDF y el ícono 🗑 lo elimina de la base de datos (requiere contraseña).';
 const SUB_DESCARGAR='Elige el informe y se descargará su PDF tal como quedó guardado. Puedes descargar varios; la lista se mantiene abierta.';
@@ -1771,7 +1785,7 @@ async function abrirPicker(modo){
   $("pickerOverlay").style.display="flex";
   $("pickerList").innerHTML='<div class="pk-load">Cargando informes guardados…</div>';
   try{
-    const {data,error}=await SB.rpc('listar_informes_flash');
+    const {data,error}=await rpcLectura('listar_informes_flash');
     if(error) throw error;
     if(!data||!data.length){$("pickerList").innerHTML='<div class="pk-load">Aún no hay informes guardados.</div>';return;}
     const meta=r=>`<div class="pk-n">N° ${String(r.folio).padStart(3,'0')}</div><div class="pk-meta"><b>${escX(up(r.empresa||'—'))}</b><span>${fmtFecha(r.fecha_evento)} · ${escX(up(r.area||'ÁREA NO INDICADA'))}</span></div>`;
@@ -1780,7 +1794,9 @@ async function abrirPicker(modo){
       :`<div class="pk-item" onclick="cargarInforme(${r.folio})">${meta(r)}<button class="pk-del pk-dl" title="Descargar el PDF de este informe" onclick="event.stopPropagation();descargarInforme(${r.folio},this)"><i data-lucide="file-down"></i></button><button class="pk-del" title="Eliminar este informe" onclick="event.stopPropagation();pedirEliminar(${r.folio},'${String(r.empresa||'').replace(/[\\'"<>]/g,' ')}')"><i data-lucide="trash-2"></i></button><div class="pk-go"><i data-lucide="arrow-right"></i></div></div>`).join("");
     renderIcons();
   }catch(e){
-    $("pickerList").innerHTML='<div class="pk-load">No se pudieron cargar los informes.<br>¿Ejecutaste <b>03_editar_informes.sql</b> en Supabase?</div>';
+    const m=textoError(e),falta=/could not find the function|PGRST202|schema cache/i.test(m);
+    $("pickerList").innerHTML='<div class="pk-load">No se pudieron cargar los informes.<br>'+(falta?'Falta ejecutar <b>03_editar_informes.sql</b> en Supabase.':'La base de datos no respondió. Suele ser una falla momentánea de Supabase o de la conexión: intenta de nuevo en unos segundos.')
+      +'<div style="margin-top:12px"><button class="btn btn-ghost" onclick="abrirPicker(_pkModo)">Reintentar</button></div>'+(m?'<div class="pk-det">Detalle: '+escX(m)+'</div>':'')+'</div>';
   }
 }
 /* Descarga el PDF de un informe guardado SIN cargarlo en el formulario (lo abierto en pantalla no cambia) */
@@ -1792,7 +1808,7 @@ async function descargarInforme(folio,el){
     if(ok)setTimeout(()=>{box.innerHTML=ico;box.classList.remove("pk-ok");},2200);}};
   if(item)item.classList.add("busy");if(box){box.innerHTML='<i data-lucide="loader" class="spin"></i>';renderIcons();}
   try{
-    const {data,error}=await SB.rpc('obtener_informe_flash',{p_folio:folio});
+    const {data,error}=await rpcLectura('obtener_informe_flash',{p_folio:folio});
     if(error) throw error;
     const row=Array.isArray(data)?data[0]:data;
     if(!row||!row.contenido) throw new Error("No se encontraron los datos del informe.");
@@ -1858,7 +1874,7 @@ async function confirmarEliminar(){
 async function cargarInforme(folio){
   $("pickerList").innerHTML='<div class="pk-load">Cargando informe N° '+String(folio).padStart(3,'0')+'…</div>';
   try{
-    const {data,error}=await SB.rpc('obtener_informe_flash',{p_folio:folio});
+    const {data,error}=await rpcLectura('obtener_informe_flash',{p_folio:folio});
     if(error) throw error;
     const row=Array.isArray(data)?data[0]:data;
     if(!row||!row.contenido) throw new Error("sin datos");
