@@ -1,0 +1,31 @@
+{
+  "name": "Generador de Informe Flash · DVEN",
+  "short_name": "Informe Flash",
+  "description": "Reporte preliminar de incidentes · Dirección de Seguridad y Salud Ocupacional · División Ventanas",
+  "lang": "es-CL",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#F6F7F8",
+  "theme_color": "#F6F7F8",
+  "icons": [
+    {
+      "src": "icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icono-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
