@@ -77,7 +77,13 @@ const ICONS={
 "loader":'<line x1="12" x2="12" y1="2" y2="6"/><line x1="12" x2="12" y1="18" y2="22"/><line x1="4.93" x2="7.76" y1="4.93" y2="7.76"/><line x1="16.24" x2="19.07" y1="16.24" y2="19.07"/><line x1="2" x2="6" y1="12" y2="12"/><line x1="18" x2="22" y1="12" y2="12"/><line x1="4.93" x2="7.76" y1="19.07" y2="16.24"/><line x1="16.24" x2="19.07" y1="7.76" y2="4.93"/>',
 "database":'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
 "cloud-check":'<path d="M17.5 19a4.5 4.5 0 1 0 0-9h-1.8A7 7 0 1 0 4 15.5"/><path d="m9 15 2 2 4-4"/>',
-"hash":'<line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>'
+"hash":'<line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>',
+"search":'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+"house":'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+"chevron-right":'<path d="m9 18 6-6-6-6"/>',
+"rotate-cw":'<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+"files":'<path d="M20 7h-3a2 2 0 0 1-2-2V2"/><path d="M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z"/><path d="M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8"/>',
+"file-plus":'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 18v-6"/>'
 };
 function renderIcons(root){
   (root||document).querySelectorAll('[data-lucide]').forEach(el=>{
@@ -718,33 +724,8 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
    escala visualmente dentro de un marco del tamaño reducido (sin desbordar la página). */
 .rp-frame{position:relative;overflow:hidden;flex:none;background:#fff;box-shadow:var(--shadow-lg)}
 .rp-scale{width:100%;height:100%}
-/* --- Corregir informe existente: botón + selector --- */
-.picker-overlay{position:fixed;inset:0;background:rgba(19,50,79,.28);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
-.picker-modal{background:#fff;border:1px solid var(--bd);border-radius:22px;width:min(580px,100%);max-height:84vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(28,43,51,.22);overflow:hidden;border-top:4px solid var(--or)}
-.picker-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 4px;font-size:17px;font-weight:800;color:var(--ink)}
-.picker-head button{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted-2);line-height:1}
-.picker-sub{padding:0 22px 12px;color:var(--mu2);font-size:12px;line-height:1.5}
-.picker-list{overflow:auto;padding:8px 16px 18px;display:flex;flex-direction:column;gap:8px}
-.pk-item{display:flex;align-items:center;gap:14px;padding:11px 14px;border:1px solid var(--bd);border-radius:14px;background:#fff;cursor:pointer;transition:.15s}
-@media(hover:hover){.pk-item:hover{border-color:var(--or)}}
-.pk-n{font-weight:800;font-size:15px;color:var(--te);min-width:60px}
-.pk-meta{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
-.pk-meta b{font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pk-meta span{font-size:11px;color:var(--mu2)}
-.pk-go{color:var(--muted-2)}
-.pk-go svg{width:18px;height:18px}
-.pk-load{padding:26px;text-align:center;color:var(--slate);font-size:13px;line-height:1.6}
 .pk-det{margin-top:10px;font-size:11px;color:var(--muted-2);word-break:break-word}
 /* --- Eliminar informe (protegido por contraseña) --- */
-.pk-del{flex:none;background:#fff;border:1px solid var(--bd);color:var(--mu2);border-radius:10px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s;padding:0}
-.pk-del:hover{border-color:var(--red-2);background:#fef2f2;color:var(--red-2)}
-.pk-del svg{width:15px;height:15px}
-.pk-del:disabled{opacity:.45;cursor:default}
-.pk-dl:hover{border-color:var(--te);background:var(--tet);color:var(--te)}
-.pk-dlico{flex:none;width:36px;height:36px;border-radius:12px;background:var(--tet);color:var(--te);display:grid;place-items:center}
-.pk-dlico svg{width:17px;height:17px}
-.pk-item.busy{opacity:.75;pointer-events:none}
-.pk-ok{color:#1f8a54!important;border-color:#9fd3b5!important;background:#effaf3!important}
 .spin{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .del-overlay{position:fixed;inset:0;z-index:200;background:rgba(19,50,79,.34);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -778,10 +759,94 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .auth-btn{width:100%;min-height:46px;margin-top:6px;padding:10px;border:none;border-radius:999px;background:var(--or);color:#fff;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(229,83,2,.3);transition:transform .2s;font-family:inherit}
 .auth-btn:hover{transform:translateY(-1px)}
 .auth-err{display:none;color:var(--no);font-size:12px;font-weight:700}
+/* ---------- VISTAS: Inicio · Informes existentes · Formulario (diseño DVEN) ---------- */
+.vista[hidden]{display:none!important}
+.hrow{display:flex;align-items:flex-end;gap:16px;margin:6px 0 18px;flex-wrap:wrap}
+.hrow h1{font:700 clamp(24px,2.6vw,32px)/1.08 Montserrat,Arial,sans-serif;letter-spacing:-.02em;color:var(--ink);min-width:0}
+.hrow h1 small{display:block;font:600 12px/1.3 Montserrat,Arial,sans-serif;color:var(--mu2);letter-spacing:0;margin-bottom:5px}
+.hact{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;min-height:44px;padding:8px 20px;background:var(--or);color:#fff;font:700 12.5px Montserrat,Arial,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(229,83,2,.3);transition:transform .2s,border-color .15s;white-space:nowrap;text-decoration:none}
+.cta svg{width:16px;height:16px;flex:none}
+@media(hover:hover){.cta:hover{transform:translateY(-1px)}}
+.cta.lt{background:var(--ink);box-shadow:0 6px 16px rgba(28,43,51,.25)}
+.cta.ghost2{background:#fff;color:var(--ink);border:1px solid var(--bd);box-shadow:var(--sh)}
+@media(hover:hover){.cta.ghost2:hover{border-color:var(--or)}}
+.cta.sm{min-height:40px;font-size:12px;padding:6px 18px}
+.ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+.ctas .cta{flex:1 1 200px;margin-top:16px}
+/* Inicio (menú principal) */
+.hg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.cd{background:#fff;border:1px solid var(--bd);border-radius:22px;padding:20px 20px 22px;box-shadow:var(--sh);display:flex;flex-direction:column;min-width:0}
+.cd.dk{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ch h3{font:700 16px/1.2 Montserrat,Arial,sans-serif}
+.ch p{margin-top:3px;font-size:11px;color:var(--mu2);line-height:1.4}
+.dk .ch p{color:#9FB0B9}
+.tag{font:700 10px/1.2 Montserrat,Arial,sans-serif;border-radius:999px;padding:4px 10px;border:1px solid var(--bd);background:#fff;white-space:nowrap;color:var(--ink)}
+.dk .tag{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:#fff}
+.nx{display:flex;flex-direction:column;gap:2px}
+.nx button{display:flex;gap:12px;align-items:center;border:0;background:none;color:#fff;text-align:left;padding:8px;border-radius:12px;min-height:54px;width:100%;transition:background .2s;font-family:inherit}
+@media(hover:hover){.nx button:hover{background:rgba(255,255,255,.07)}}
+.nx .av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 11.5px Montserrat,Arial,sans-serif;color:#fff;background:var(--te)}
+.nx button:first-child .av{background:var(--or)}
+.nx .nt{flex:1;min-width:0}
+.nx b{font:700 12px/1.25 Montserrat,Arial,sans-serif;display:block;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx small{display:block;font-size:10.5px;color:#9FB0B9;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx svg{width:16px;height:16px;color:#6F818B;flex:none}
+.nx-msg{padding:18px 8px;color:#9FB0B9;font-size:12px;line-height:1.5}
+.pasos{list-style:none;display:flex;flex-direction:column;gap:2px}
+.pasos li{display:flex;gap:12px;align-items:center;padding:6px 8px;min-height:50px}
+.pasos .pn{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 13px Montserrat,Arial,sans-serif;color:var(--te);background:var(--tet)}
+.pasos b{display:block;font:700 12.5px/1.25 Montserrat,Arial,sans-serif;color:var(--ink)}
+.pasos small{display:block;font-size:11px;color:var(--mu2);line-height:1.35}
+.encurso{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border-radius:14px;background:#FFF6E0;border:1px solid #F6D58A;font-size:12px;line-height:1.45;color:#6B4A00;font-weight:600}
+.encurso[hidden]{display:none}
+.encurso span{flex:1 1 220px}
+/* Informes existentes */
+.fb{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-bottom:14px}
+.fb label{display:flex;flex-direction:column;gap:5px;font:600 10.5px Montserrat,Arial,sans-serif;color:var(--mu2);flex:0 1 380px;min-width:0}
+.fb input[type=search]{width:100%;min-height:42px;border:1px solid var(--bd);border-radius:10px;padding:0 12px 0 36px;font:600 12px Montserrat,Arial,sans-serif;color:var(--ink);box-shadow:var(--sh);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235F6B73' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") 12px center no-repeat;outline:none;transition:border-color .15s,box-shadow .15s}
+.fb input[type=search]:focus{border-color:var(--te);box-shadow:0 0 0 3px rgba(0,152,170,.15)}
+.fb input[type=search].on{border-color:var(--te);background-color:var(--tet)}
+.cnt{font:600 11px Montserrat,Arial,sans-serif;color:var(--mu2);margin-left:auto;align-self:center}
+.il{background:#fff;border:1px solid var(--bd);border-radius:22px;box-shadow:var(--sh);overflow:hidden}
+.ir{display:grid;grid-template-columns:62px 88px minmax(140px,1fr) minmax(200px,2.1fr) 262px;grid-template-areas:"n f e d a";gap:8px 16px;align-items:center;padding:13px 18px;border-bottom:1px solid var(--line)}
+.ir:last-child{border-bottom:0}
+.ir.th{padding:12px 18px 10px;border-bottom:2px solid #CFD7DA;font:700 9.5px/1.25 Montserrat,Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mu2)}
+.ir.th>div:nth-child(1){grid-area:n}.ir.th>div:nth-child(2){grid-area:f}.ir.th>div:nth-child(3){grid-area:e}.ir.th>div:nth-child(4){grid-area:d}.ir.th>div:nth-child(5){grid-area:a}
+.ir-n{grid-area:n;font:800 17px/1 Montserrat,Arial,sans-serif;color:var(--te);white-space:nowrap}
+.ir-n small{display:none;font-size:12px}
+.ir-f{grid-area:f;font:600 12px/1.2 Montserrat,Arial,sans-serif;color:var(--ink-2);white-space:nowrap}
+.ir-e{grid-area:e;min-width:0}
+.ir-e b{display:block;font:700 12px/1.3 Montserrat,Arial,sans-serif;color:var(--ink);text-transform:uppercase;overflow-wrap:anywhere}
+.ir-e small{display:block;font-size:10.5px;line-height:1.3;color:var(--mu2);margin-top:2px;text-transform:uppercase}
+.ir-d{grid-area:d;min-width:0;font:500 11px/1.45 Montserrat,Arial,sans-serif;color:#3C4A52;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ir-a{grid-area:a;display:flex;gap:8px;align-items:center;justify-content:flex-end}
+.ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--bd);background:#fff;color:var(--ink);font:700 11.5px Montserrat,Arial,sans-serif;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
+.ib svg{width:15px;height:15px;flex:none}
+.ib-ed svg{color:var(--or)}
+@media(hover:hover){.ib-ed:hover{border-color:var(--or)}}
+.ib-dl{background:var(--tet);border-color:#CFE8EC;color:#05606B}
+@media(hover:hover){.ib-dl:hover{border-color:var(--te)}}
+.ib:disabled{opacity:.7;cursor:default}
+.ib.ok{background:var(--okp);border-color:#BFE3CB;color:var(--okt);opacity:1}
+.ib-del{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid transparent;background:none;color:var(--muted-2);display:grid;place-items:center;padding:0;transition:.15s}
+.ib-del svg{width:15px;height:15px}
+@media(hover:hover){.ib-del:hover{border-color:#F0B7B1;background:#FEF2F2;color:var(--no)}}
+.ir.hl{animation:hl 2.6s ease}
+@keyframes hl{0%,35%{background:#FFF6E0}100%{background:#fff}}
+.il-msg{padding:30px 18px;text-align:center;color:var(--mu2);font-size:12.5px;line-height:1.6}
 /* ---------- RESPONSIVO (al final, para que prevalezca sobre las reglas base) ---------- */
+@media(max-width:1100px){
+  /* lista: la descripción pasa bajo la empresa */
+  .ir{grid-template-columns:58px 86px minmax(0,1fr) 262px;grid-template-areas:"n f e a" "n f d a";align-items:start}
+  .ir.th{display:none}
+  .ir-a{align-self:center}
+}
 @media(max-width:900px){
   .grid,.seg.cols3,.rgrid{grid-template-columns:1fr}
   .card{padding:22px 18px}
+  .hg{grid-template-columns:1fr}
 }
 @media(max-width:760px){
   /* riel → barra inferior, con nombre bajo cada ícono */
@@ -791,6 +856,18 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
   .rb .ml{display:block;font:600 9.5px/1 Montserrat,Arial,sans-serif;letter-spacing:.01em}
   .top-in{padding:18px 14px 10px}
   .wrap{padding:6px 14px 96px}
+  .hact{display:none}
+  .hrow{margin:4px 0 14px}
+  /* lista en tarjetas */
+  .ir{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"n f" "e e" "d d" "a a";gap:6px 10px;padding:14px 16px}
+  .ir-n{font-size:15px}.ir-n small{display:inline}
+  .ir-f{justify-self:end;color:var(--mu2)}
+  .ir-d{-webkit-line-clamp:3}
+  .ir-a{margin-top:6px;justify-content:stretch}
+  .ir-a .ib{flex:1;min-height:44px}
+  .ib-del{width:44px;height:44px}
+  .fb label{flex:1 1 100%}
+  .cnt{margin-left:0}
 }
 @media(max-width:640px){
   html,body{overflow-x:clip}
@@ -804,9 +881,6 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
   .top .lg-grc{--h:26px}
   .opt.multi{padding:14px 46px 14px 14px;gap:12px}
   .opt.multi .od{font-size:11.5px}
-  .pk-item{gap:10px;padding:11px 12px}
-  .pk-n{min-width:0;font-size:14px}
-  .pk-go{display:none}
   .preview-toolbar{top:8px}
   .auth-gate{padding:14px}
   .auth-card{padding:24px 20px 22px}
@@ -854,10 +928,10 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 </script>
 
 <div class="tri" aria-hidden="true"><i></i><i></i><i></i></div>
-<nav class="rail" aria-label="Acciones del generador">
-  <button type="button" class="rb" id="rbNuevo" aria-label="Nuevo Informe Flash" onclick="nuevoInforme()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="lb">Nuevo Informe Flash</span><span class="ml">Nuevo</span></button>
-  <button type="button" class="rb" id="rbCorregir" aria-label="Corregir informe existente" onclick="abrirPicker()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a2.1 2.1 0 1 1 3 3L12 15l-4 1 1-4Z"/></svg><span class="lb">Corregir informe existente<small>Cargar un flash guardado y sobrescribirlo</small></span><span class="ml">Corregir</span></button>
-  <button type="button" class="rb" id="rbDescargar" aria-label="Descargar informe" onclick="abrirPicker('descargar')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span class="lb">Descargar informe<small>PDF de un flash ya realizado</small></span><span class="ml">Descargar</span></button>
+<nav class="rail" aria-label="Navegación principal">
+  <button type="button" class="rb" id="rbInicio" aria-label="Inicio" onclick="irA('inicio')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lb">Inicio</span><span class="ml">Inicio</span></button>
+  <button type="button" class="rb" id="rbInformes" aria-label="Informes existentes" onclick="irA('informes')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-3a2 2 0 0 1-2-2V2"/><path d="M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z"/><path d="M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8"/></svg><span class="lb">Informes existentes<small>Editar o descargar un flash guardado</small></span><span class="ml">Informes</span></button>
+  <button type="button" class="rb" id="rbNuevo" aria-label="Crear nuevo informe" onclick="irNuevo()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="lb">Crear nuevo informe</span><span class="ml">Nuevo</span></button>
   <hr>
   <button type="button" class="rb" id="rbSalir" aria-label="Salir" onclick="salirApp()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg><span class="lb">Salir</span><span class="ml">Salir</span></button>
 </nav>
@@ -869,6 +943,43 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 </header>
 
 <div class="wrap">
+  <div class="hrow"><h1><small id="hEye"></small><span id="hTit"></span></h1><div class="hact" id="hAct"></div></div>
+
+  <!-- INICIO: menú principal -->
+  <section id="vInicio" class="vista" hidden>
+    <div class="hg">
+      <section class="cd dk" aria-labelledby="tInf">
+        <div class="ch"><div><h3 id="tInf">Informes existentes</h3><p>Los más recientes · edita o descarga cualquier informe guardado</p></div><span class="tag" id="tagTotal">Cargando…</span></div>
+        <div class="nx" id="nxRecientes"></div>
+        <div class="ctas"><button type="button" class="cta" onclick="irA('informes')">Ver informes existentes<i data-lucide="arrow-right"></i></button></div>
+      </section>
+      <section class="cd" aria-labelledby="tNuevo">
+        <div class="ch"><div><h3 id="tNuevo">Crear nuevo informe</h3><p>Reporte preliminar en 6 pasos · el número se asigna al generarlo</p></div><span class="tag">Informe Flash</span></div>
+        <ol class="pasos">
+          <li><span class="pn">1</span><span><b>Clasificación del evento</b><small>Daño a las personas, a los activos y/o a los procesos</small></span></li>
+          <li><span class="pn">2</span><span><b>Antecedentes generales</b><small>Fecha, hora, empresa, contrato y lugar</small></span></li>
+          <li><span class="pn">3</span><span><b>¿Qué ocurrió?</b><small>Relato del evento y redacción sugerida</small></span></li>
+          <li><span class="pn">4</span><span><b>Riesgo de fatalidad</b><small>Estándar SIGO-ECC-003 asociado, o «No aplica»</small></span></li>
+          <li><span class="pn">5</span><span><b>Acciones inmediatas</b><small>Acciones correctivas tomadas tras el evento</small></span></li>
+          <li><span class="pn">6</span><span><b>Evidencia y revisión</b><small>Hasta 3 fotografías y vista previa del PDF</small></span></li>
+        </ol>
+        <div class="encurso" id="enCurso" hidden></div>
+        <div class="ctas"><button type="button" class="cta lt" onclick="irNuevo()">Crear nuevo informe<i data-lucide="arrow-right"></i></button></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- INFORMES EXISTENTES: lista con editar / descargar -->
+  <section id="vInformes" class="vista" hidden>
+    <div class="fb">
+      <label>Buscar<input type="search" id="qInf" placeholder="N°, empresa, área o descripción" autocomplete="off" oninput="pintarLista()"></label>
+      <span class="cnt" id="cntInf" aria-live="polite"></span>
+    </div>
+    <div class="il" id="listaInf"></div>
+  </section>
+
+  <!-- FORMULARIO: crear / editar -->
+  <section id="vForm" class="vista" hidden>
   <div class="stepper" id="stepper"></div>
   <div class="layout">
     <div id="formArea">
@@ -936,7 +1047,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
             <textarea id="descGen" placeholder="Completa los campos y presiona «Generar redacción»"></textarea>
             <div style="margin-top:11px;display:flex;gap:10px;flex-wrap:wrap">
               <button class="btn btn-primary" style="padding:10px 16px" onclick="generarDescripcion()"><i data-lucide="wand-2"></i>Generar redacción</button>
-              <button class="btn btn-ghost" style="padding:10px 16px" onclick="document.getElementById('descGen').value='';state.descripcion='';"><i data-lucide="eraser"></i>Limpiar</button>
+              <button class="btn btn-ghost" style="padding:10px 16px" onclick="document.getElementById('descGen').value='';state.descripcion='';state.sucio=true;"><i data-lucide="eraser"></i>Limpiar</button>
             </div>
           </div>
         </div>
@@ -1013,16 +1124,9 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
       </div>
     </div>
   </div>
+  </section>
   <footer class="pie-app"><span>Dirección de Seguridad y Salud Ocupacional · División Ventanas</span><span>© <span id="anioPie">2026</span> Codelco Chile. Todos los derechos reservados</span></footer>
 </div>
-<div id="pickerOverlay" class="picker-overlay" style="display:none">
-  <div class="picker-modal">
-    <div class="picker-head"><span id="pickerTitle">Corregir un informe existente</span><button onclick="cerrarPicker()" title="Cerrar">✕</button></div>
-    <div class="picker-sub" id="pickerSub"></div>
-    <div id="pickerList" class="picker-list"></div>
-  </div>
-</div>
-
 <div id="delOverlay" class="del-overlay" style="display:none">
   <div class="del-card">
     <div class="del-ico"><i data-lucide="trash-2"></i></div>
@@ -1079,7 +1183,8 @@ const ATENCIONES=["SIN LESIÓN / NO REQUIRIÓ ATENCIÓN","ATENCIÓN INICIAL EN T
 
 const state={step:0,tipo_incidente:"",fecha:"",hora:"",empresa:"",contrato:"",gerencia:"",direccion:"",area:"",lugar:"",
   expA:"",expM:"",antA:"",antM:"",actividad:"",queOcurrio:"",parteCuerpo:"",atencion:"",otros:"",
-  descripcion:"",riesgo:null,acciones:[],fotos:[],folio:null,informe_id:null,version:1,emitido:false,modoEdicion:false,anio:null};
+  descripcion:"",riesgo:null,acciones:[],fotos:[],folio:null,informe_id:null,version:1,emitido:false,modoEdicion:false,anio:null,
+  sucio:false};   // sucio: hay cambios hechos por el usuario que aún no se guardan en la base
 const acciones=[...CATALOGOS.acciones];
 const $=id=>document.getElementById(id);
 const up=s=>(s||"").toString().toUpperCase();
@@ -1126,9 +1231,9 @@ function renderSeg(){
   }
   renderIcons();
 }
-function pickTipo(k){const ks=clavesDeTipo(state.tipo_incidente),i=ks.indexOf(k);if(i>=0)ks.splice(i,1);else ks.push(k);
+function pickTipo(k){state.sucio=true;const ks=clavesDeTipo(state.tipo_incidente),i=ks.indexOf(k);if(i>=0)ks.splice(i,1);else ks.push(k);
   state.tipo_incidente=tipoDesdeClaves(ks);if(state.tipo_incidente)$("alert0").classList.remove("show");renderSeg();adaptByType();}
-function pickInc(v){state.tipo_incidente=v;$("alert0").classList.remove("show");renderSeg();adaptByType();}
+function pickInc(v){state.sucio=true;state.tipo_incidente=v;$("alert0").classList.remove("show");renderSeg();adaptByType();}
 
 function adaptByType(){
   const f=incFlag();const personas=f==="personas",equipos=f==="equipos";
@@ -1207,6 +1312,7 @@ function componerDescripcionBase(){
   return out.join(" ");
 }
 async function generarDescripcion(){
+  state.sucio=true;
   bindStep2();
   const base=componerDescripcionBase();
   state.descripcion=base;
@@ -1239,21 +1345,21 @@ function renderRiesgos(){
   }).join("");
   renderIcons();
 }
-function pickRiesgo(i){state.riesgo=i;renderRiesgos();$("alert3").classList.remove("show");}
+function pickRiesgo(i){state.sucio=true;state.riesgo=i;renderRiesgos();$("alert3").classList.remove("show");}
 
 /* ---------- STEP 4 ---------- */
 function renderAcciones(){
   $("accList").innerHTML=acciones.map((a,i)=>`<div class="acc ${state.acciones.includes(a)?'sel':''}" onclick="toggleAcc(${i})"><div class="box"><i data-lucide="check"></i></div><div class="atxt">${a}</div></div>`).join("");
   renderIcons();
 }
-function toggleAcc(i){const a=acciones[i];const k=state.acciones.indexOf(a);if(k>=0)state.acciones.splice(k,1);else state.acciones.push(a);renderAcciones();$("alert4").classList.remove("show");}
-function addAccion(){const v=up($("newAcc").value.trim());if(!v)return;if(!acciones.includes(v)){acciones.push(v);state.acciones.push(v);}$("newAcc").value="";renderAcciones();}
+function toggleAcc(i){state.sucio=true;const a=acciones[i];const k=state.acciones.indexOf(a);if(k>=0)state.acciones.splice(k,1);else state.acciones.push(a);renderAcciones();$("alert4").classList.remove("show");}
+function addAccion(){const v=up($("newAcc").value.trim());if(!v)return;state.sucio=true;if(!acciones.includes(v)){acciones.push(v);state.acciones.push(v);}$("newAcc").value="";renderAcciones();}
 
 /* ---------- STEP 5 PHOTO ---------- */
 let camStream=null;const MAXF=3;
 $("fileInput").addEventListener("change",e=>{[...e.target.files].forEach(f=>loadImg(f));e.target.value="";});
 function loadImg(file){if(state.fotos.length>=MAXF)return;const r=new FileReader();r.onload=ev=>compress(ev.target.result);r.readAsDataURL(file);}
-function compress(dataUrl){if(state.fotos.length>=MAXF)return;const img=new Image();img.onload=()=>{const max=1400;let{width:w,height:h}=img;if(w>max){h=h*max/w;w=max;}const cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(img,0,0,w,h);state.fotos.push(cv.toDataURL("image/jpeg",.82));renderPhotos();};img.src=dataUrl;}
+function compress(dataUrl){if(state.fotos.length>=MAXF)return;const img=new Image();img.onload=()=>{const max=1400;let{width:w,height:h}=img;if(w>max){h=h*max/w;w=max;}const cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(img,0,0,w,h);state.fotos.push(cv.toDataURL("image/jpeg",.82));state.sucio=true;renderPhotos();};img.src=dataUrl;}
 function renderPhotos(){
   const g=$("photoGrid");if(!g)return;
   if(!state.fotos.length){g.innerHTML='<div class="photo-empty"><div class="pe-ic"><i data-lucide="camera"></i></div><div style="font-weight:700;font-size:13px;color:var(--ink-2)">Arrastra imágenes o usa los botones</div><div class="hint" style="margin-top:3px">Hasta 3 fotografías · JPG / PNG</div></div>';}
@@ -1261,7 +1367,7 @@ function renderPhotos(){
   const full=state.fotos.length>=MAXF;$("btnUpload").disabled=full;$("btnCam").disabled=full;
   $("photoHint").textContent=`${state.fotos.length} de ${MAXF} fotografías agregadas.`;renderIcons();
 }
-function removeFoto(i){state.fotos.splice(i,1);renderPhotos();}
+function removeFoto(i){state.fotos.splice(i,1);state.sucio=true;renderPhotos();}
 async function startCamera(){if(state.fotos.length>=MAXF){alert("Máximo 3 fotografías.");return;}try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});$("cam").srcObject=camStream;$("camWrap").style.display="flex";}catch(e){alert("No se pudo acceder a la cámara: "+e.message);}}
 function stopCamera(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}$("camWrap").style.display="none";}
 function snap(){const v=$("cam");const cv=$("snapCanvas");cv.width=v.videoWidth;cv.height=v.videoHeight;cv.getContext("2d").drawImage(v,0,0);compress(cv.toDataURL("image/jpeg",.85));stopCamera();}
@@ -1292,14 +1398,20 @@ function showStep(){
   $("btnNext").innerHTML=state.step===5?'<span>Ir a revisión</span><i data-lucide="arrow-right"></i>':'Siguiente<i data-lucide="arrow-right"></i>';
   renderStepper();renderIcons();marcarRail();window.scrollTo({top:0,behavior:"smooth"});
 }
-/* Riel de acciones (diseño DVEN): marca si se está creando un flash nuevo o corrigiendo uno guardado */
-function marcarRail(){const n=$("rbNuevo"),c=$("rbCorregir");if(n)n.classList.toggle("on",!state.modoEdicion);if(c)c.classList.toggle("on",!!state.modoEdicion);}
+/* Riel (diseño DVEN): Inicio · Informes existentes · Crear nuevo informe. Al editar se marca «Informes existentes». */
+function marcarRail(){const on={inicio:"rbInicio",informes:"rbInformes",nuevo:"rbNuevo",editar:"rbInformes"}[VISTA];
+  ["rbInicio","rbInformes","rbNuevo"].forEach(id=>{const b=$(id);if(!b)return;const a=id===on;b.classList.toggle("on",a);if(a)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});}
+/* Cambios que se perderían: un informe nuevo aún no generado, o correcciones aún no guardadas */
+function hayCambiosSinGuardar(){return !!state.sucio&&(state.modoEdicion||!state.emitido);}
+let _saliendo=false;
 function salirApp(){
-  const hayDatos=state.tipo_incidente||state.empresa||state.actividad||state.queOcurrio||state.descripcion||state.fotos.length;
-  if(hayDatos&&!state.emitido&&!confirm("¿Salir del generador? Se perderán los datos que no hayas guardado."))return;
+  if(hayCambiosSinGuardar()&&!confirm("¿Salir del generador? Se perderán los datos que no hayas guardado."))return;
+  _saliendo=true;
   try{sessionStorage.removeItem("flashAuth");}catch(e){}
+  try{history.replaceState(null,"",location.pathname+location.search+"#/inicio");}catch(e){}
   location.reload();
 }
+window.addEventListener("beforeunload",e=>{if(!_saliendo&&hayCambiosSinGuardar()){e.preventDefault();e.returnValue="";}});
 function nextStep(){
   if(!validate(state.step))return;
   if(state.step===2&&!state.descripcion)generarDescripcion();
@@ -1316,6 +1428,8 @@ function goPreview(){
   renderReporte();const _gb=$("btnGenerar");if(_gb){_gb.disabled=false;_gb.innerHTML='<i data-lucide="check-circle-2"></i>'+txtBtnGuardar();renderIcons();}$("formArea").style.display="none";$("previewArea").style.display="block";window.scrollTo({top:0,behavior:"smooth"});fitReporte();
 }
 function backToForm(){$("previewArea").style.display="none";$("formArea").style.display="block";showStep();}
+/* Fecha local (no UTC): evita que después de las 21:00 en Chile se proponga la fecha del día siguiente */
+function fechaHoy(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function fmtFecha(f){if(!f)return"—";const[y,m,d]=f.split("-");return`${d}-${m}-${y}`;}
 function expText(a,m){a=+a||0;m=+m||0;if(!a&&!m)return"—";let s=[];if(a)s.push(a+(a===1?" AÑO":" AÑOS"));if(m)s.push(m+(m===1?" MES":" MESES"));return s.join(" ");}
 function folioStr(){return state.folio==null?"—":String(state.folio).padStart(3,"0");}
@@ -1797,7 +1911,9 @@ async function generarInforme(){
     const row=Array.isArray(res.data)?res.data[0]:res.data;
     if(!row||row.folio==null) throw new Error("La base de datos no devolvió el número. ¿Ejecutaste 01_schema.sql"+(state.modoEdicion?" y 03_editar_informes.sql":"")+"?");
     state.folio=row.folio; state.informe_id=row.informe_id; state.version=row.version||1; state.emitido=true; if(!state.anio)state.anio=+row.anio||new Date().getFullYear();
+    state.sucio=false;
     const _edit=state.modoEdicion;
+    encabezadoForm();
     renderReporte();
     setGenBusy(false);
     const b=$("btnGenerar");if(b){b.disabled=true;b.innerHTML='<i data-lucide="cloud-check"></i>'+(_edit?'Corrección guardada · N° ':'Generado · N° ')+folioStr();renderIcons();}
@@ -1825,53 +1941,164 @@ async function rpcLectura(fn,args){
   return r;
 }
 function textoError(e){return String((e&&e.message)||e||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,160);}
-let _pkModo="corregir";
-const SUB_CORREGIR='Elige el informe a corregir. Se cargarán todos sus antecedentes; al guardar, se sobrescribe manteniendo su mismo número.<br>El ícono <b>⤓</b> descarga su PDF y el ícono 🗑 lo elimina de la base de datos (requiere contraseña).';
-const SUB_DESCARGAR='Elige el informe y se descargará su PDF tal como quedó guardado. Puedes descargar varios; la lista se mantiene abierta.';
-async function abrirPicker(modo){
-  _pkModo=modo==="descargar"?"descargar":"corregir";
-  if(!SB){alert("Esta función requiere la versión conectada a Supabase.");return;}
-  const dl=_pkModo==="descargar";
-  $("pickerTitle").textContent=dl?"Descargar un informe":"Corregir un informe existente";
-  $("pickerSub").innerHTML=dl?SUB_DESCARGAR:SUB_CORREGIR;
-  $("pickerOverlay").style.display="flex";
-  $("pickerList").innerHTML='<div class="pk-load">Cargando informes guardados…</div>';
-  try{
-    const {data,error}=await rpcLectura('listar_informes_flash');
-    if(error) throw error;
-    if(!data||!data.length){$("pickerList").innerHTML='<div class="pk-load">Aún no hay informes guardados.</div>';return;}
-    const meta=r=>`<div class="pk-n">N° ${String(r.folio).padStart(3,'0')}</div><div class="pk-meta"><b>${escX(up(r.empresa||'—'))}</b><span>${fmtFecha(r.fecha_evento)} · ${escX(up(r.area||'ÁREA NO INDICADA'))}</span></div>`;
-    $("pickerList").innerHTML=data.map(r=>dl
-      ?`<div class="pk-item" title="Descargar el PDF del informe N° ${String(r.folio).padStart(3,'0')}" onclick="descargarInforme(${r.folio},this)">${meta(r)}<div class="pk-dlico"><i data-lucide="file-down"></i></div></div>`
-      :`<div class="pk-item" onclick="cargarInforme(${r.folio})">${meta(r)}<button class="pk-del pk-dl" title="Descargar el PDF de este informe" onclick="event.stopPropagation();descargarInforme(${r.folio},this)"><i data-lucide="file-down"></i></button><button class="pk-del" title="Eliminar este informe" onclick="event.stopPropagation();pedirEliminar(${r.folio},'${String(r.empresa||'').replace(/[\\'"<>]/g,' ')}')"><i data-lucide="trash-2"></i></button><div class="pk-go"><i data-lucide="arrow-right"></i></div></div>`).join("");
-    renderIcons();
-  }catch(e){
-    const m=textoError(e),falta=/could not find the function|PGRST202|schema cache/i.test(m);
-    $("pickerList").innerHTML='<div class="pk-load">No se pudieron cargar los informes.<br>'+(falta?'Falta ejecutar <b>03_editar_informes.sql</b> en Supabase.':'La base de datos no respondió. Suele ser una falla momentánea de Supabase o de la conexión: intenta de nuevo en unos segundos.')
-      +'<div style="margin-top:12px"><button class="btn btn-ghost" onclick="abrirPicker(_pkModo)">Reintentar</button></div>'+(m?'<div class="pk-det">Detalle: '+escX(m)+'</div>':'')+'</div>';
-  }
+/* ======================= NAVEGACIÓN (diseño DVEN) =======================
+   Vistas: #/inicio (menú principal) · #/informes (informes existentes) · #/nuevo y #/editar (formulario).
+   El informe en curso se conserva al cambiar de vista; solo se descarta con confirmación. */
+let VISTA="inicio";
+const VISTAS=["inicio","informes","nuevo","editar"];
+function vistaDeHash(){const m=location.hash.match(/^#\/?([a-z]+)/);const v=m?m[1]:"inicio";return VISTAS.includes(v)?v:"inicio";}
+function irA(v){const h="#/"+v;if(location.hash!==h)location.hash=h;else ruta();}
+function ruta(){
+  let v=vistaDeHash();
+  if(v==="editar"&&!state.modoEdicion){v="nuevo";try{history.replaceState(null,"","#/nuevo");}catch(e){}}
+  else if(v==="nuevo"&&state.modoEdicion){v="editar";try{history.replaceState(null,"","#/editar");}catch(e){}}
+  VISTA=v;const form=v==="nuevo"||v==="editar";
+  $("vInicio").hidden=v!=="inicio";$("vInformes").hidden=v!=="informes";$("vForm").hidden=!form;
+  if(v==="inicio")renderInicio();
+  else if(v==="informes")verInformes();
+  else{encabezadoForm();if($("previewArea").style.display!=="none")fitReporte();}
+  marcarRail();window.scrollTo(0,0);
 }
-/* Descarga el PDF de un informe guardado SIN cargarlo en el formulario (lo abierto en pantalla no cambia) */
+function encabezado(eye,tit,acc){$("hEye").textContent=eye;$("hTit").textContent=tit;$("hAct").innerHTML=acc||"";renderIcons($("hAct"));}
+function encabezadoForm(){
+  if(VISTA!=="nuevo"&&VISTA!=="editar")return;
+  if(state.modoEdicion)encabezado("Corrección · al guardar se mantiene el mismo número","Editar Informe Flash N° "+folioStr(),'<button type="button" class="cta ghost2 sm" onclick="irA(\'informes\')"><i data-lucide="arrow-left"></i>Informes existentes</button>');
+  else if(state.emitido)encabezado("Generado y guardado","Informe Flash N° "+folioStr(),'<button type="button" class="cta sm" onclick="irNuevo()"><i data-lucide="plus"></i>Crear otro informe</button>');
+  else encabezado("Reporte preliminar de incidentes · 6 pasos","Crear nuevo informe","");
+}
+/* «Crear nuevo informe»: formulario en blanco. Si hay un informe sin guardar, se pregunta antes de descartarlo. */
+function irNuevo(){
+  if(hayCambiosSinGuardar()){
+    const msg=state.modoEdicion
+      ?"El Informe Flash N° "+folioStr()+" tiene cambios sin guardar.\n\nAceptar: descartar esos cambios y crear un informe nuevo.\nCancelar: seguir editándolo."
+      :"Tienes un informe en curso que aún no se ha generado.\n\nAceptar: descartarlo y empezar uno nuevo.\nCancelar: volver al informe en curso.";
+    if(!confirm(msg)){irA(state.modoEdicion?"editar":"nuevo");return;}
+  }
+  limpiarFormulario();
+  irA("nuevo");
+}
+function nuevoInforme(){irNuevo();}   // compatibilidad con llamadas anteriores
+
+/* ---------- INICIO (menú principal) ---------- */
+function saludo(){const h=new Date().getHours();return h<12?"Buenos días":h<20?"Buenas tardes":"Buenas noches";}
+function fechaLarga(){const f=new Date().toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long",year:"numeric"});return f.charAt(0).toUpperCase()+f.slice(1);}
+function renderInicio(){
+  encabezado(fechaLarga(),saludo(),"");
+  const p=refrescarLista();pintarEnCurso();pintarRecientes();
+  p.then(c=>{if(c&&VISTA==="inicio")pintarRecientes();});
+}
+function pintarEnCurso(){
+  const b=$("enCurso");if(!b)return;
+  if(state.modoEdicion){b.hidden=false;b.innerHTML='<span>Estás editando el <b>Informe Flash N° '+folioStr()+'</b>'+(state.sucio?', con cambios sin guardar':'')+'.</span><button type="button" class="cta ghost2 sm" onclick="irA(\'editar\')">Continuar edición</button>';}
+  else if(hayCambiosSinGuardar()){b.hidden=false;b.innerHTML='<span>Tienes un informe en curso sin generar (paso '+(state.step+1)+' de 6).</span><button type="button" class="cta ghost2 sm" onclick="irA(\'nuevo\')">Continuar</button>';}
+  else{b.hidden=true;b.innerHTML="";}
+}
+function pintarRecientes(){
+  const box=$("nxRecientes"),tag=$("tagTotal");if(!box)return;
+  if(LISTA){
+    tag.textContent=LISTA.length+(LISTA.length===1?" informe guardado":" informes guardados");
+    box.innerHTML=LISTA.length?LISTA.slice(0,5).map(r=>'<button type="button" onclick="verEnLista('+r.folio+')"><span class="av">'+pad3(r.folio)+'</span><span class="nt"><b>'+escX(up(r.empresa||"—"))+'</b><small>'+fmtFecha(r.fecha_evento)+' · '+escX(up(r.area||"Área no indicada"))+'</small></span><i data-lucide="chevron-right"></i></button>').join("")
+      :'<div class="nx-msg">Aún no hay informes guardados.</div>';
+    renderIcons(box);
+  }else if(_listaErr&&!_listaProm){tag.textContent="Sin conexión";box.innerHTML='<div class="nx-msg">No se pudo cargar la lista en este momento. Puedes abrirla igual con el botón de abajo.</div>';}
+  else{tag.textContent="Cargando…";box.innerHTML='<div class="nx-msg">Cargando informes guardados…</div>';}
+}
+
+/* ---------- INFORMES EXISTENTES (lista con Editar · Descargar · Eliminar) ---------- */
+let LISTA=null,_listaErr=null,_listaProm=null,_listaSig="",RESALTAR=null;
+function pad3(n){return String(n).padStart(3,"0");}
+function normTxt(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();}
+/* Lee la lista desde Supabase (con reintento). Devuelve true si cambió lo que hay que mostrar. */
+function refrescarLista(){
+  if(!SB){const c=!_listaErr;_listaErr={message:"Sin conexión con la base de datos (Supabase no configurado)."};return Promise.resolve(c);}
+  if(_listaProm)return _listaProm;
+  _listaProm=(async()=>{
+    try{
+      const {data,error}=await rpcLectura('listar_informes_flash');
+      if(error)throw error;
+      const filas=(data||[]).slice().sort((a,b)=>b.folio-a.folio),sig=JSON.stringify(filas);
+      const c=sig!==_listaSig||!!_listaErr||!LISTA;LISTA=filas;_listaSig=sig;_listaErr=null;return c;
+    }catch(e){_listaErr=e;return !LISTA;}
+    finally{_listaProm=null;}
+  })();
+  return _listaProm;
+}
+function verInformes(){
+  encabezado("Generador de Informe Flash · División Ventanas","Informes existentes",'<button type="button" class="cta sm" onclick="irNuevo()"><i data-lucide="plus"></i>Crear nuevo informe</button>');
+  const p=refrescarLista();pintarLista();   // mientras se consulta, se muestra «Cargando…» (no un error anterior)
+  p.then(c=>{if(c&&VISTA==="informes")pintarLista();});
+}
+function reintentarLista(){_listaErr=null;const p=refrescarLista();pintarLista();p.then(()=>{if(VISTA==="informes")pintarLista();});}
+function verEnLista(folio){RESALTAR=folio;irA("informes");}
+function pintarLista(){
+  const box=$("listaInf"),cnt=$("cntInf"),qi=$("qInf");if(!box)return;
+  const q=normTxt(qi.value).trim();qi.classList.toggle("on",!!q);
+  if(!LISTA){
+    if(_listaErr&&!_listaProm){
+      const m=textoError(_listaErr),falta=/could not find the function|PGRST202|schema cache/i.test(m);
+      box.innerHTML='<div class="il-msg">No se pudieron cargar los informes.<br>'+(falta?'Falta ejecutar <b>03_editar_informes.sql</b> en Supabase.':'La base de datos no respondió. Suele ser una falla momentánea de Supabase o de la conexión: intenta de nuevo en unos segundos.')
+        +'<div style="margin-top:12px"><button type="button" class="cta ghost2 sm" onclick="reintentarLista()"><i data-lucide="rotate-cw"></i>Reintentar</button></div>'+(m?'<div class="pk-det">Detalle: '+escX(m)+'</div>':'')+'</div>';
+      renderIcons(box);
+    }else box.innerHTML='<div class="il-msg">Cargando informes guardados…</div>';
+    cnt.textContent="";return;
+  }
+  const pal=q.split(/\s+/).filter(Boolean);
+  const F=LISTA.filter(r=>{if(!pal.length)return true;const tx=normTxt([pad3(r.folio),r.folio,r.empresa,r.area,r.descripcion,fmtFecha(r.fecha_evento)].join(" "));return pal.every(p=>tx.includes(p));});
+  cnt.textContent=(pal.length?F.length+" de ":"")+LISTA.length+(LISTA.length===1?" informe":" informes");
+  if(!LISTA.length){box.innerHTML='<div class="il-msg">Aún no hay informes guardados.<div style="margin-top:12px"><button type="button" class="cta sm" onclick="irNuevo()"><i data-lucide="plus"></i>Crear nuevo informe</button></div></div>';renderIcons(box);return;}
+  if(!F.length){box.innerHTML='<div class="il-msg">Ningún informe coincide con «'+escX(qi.value.trim())+'».</div>';return;}
+  box.innerHTML='<div class="ir th" aria-hidden="true"><div>N°</div><div>Fecha</div><div>Empresa</div><div>Descripción</div><div></div></div>'+F.map(r=>{
+    const n=pad3(r.folio),emp=String(r.empresa||"").replace(/[\\'"<>]/g," ");
+    return '<div class="ir" id="ir-'+r.folio+'"><div class="ir-n"><small>N° </small>'+n+'</div><div class="ir-f">'+fmtFecha(r.fecha_evento)+'</div>'
+      +'<div class="ir-e"><b>'+escX(up(r.empresa||"—"))+'</b><small>'+escX(up(r.area||"Área no indicada"))+'</small></div>'
+      +'<div class="ir-d">'+escX(up(r.descripcion||"Sin descripción"))+'</div>'
+      +'<div class="ir-a"><button type="button" class="ib ib-ed" aria-label="Editar el Informe Flash N° '+n+'" onclick="editarInforme('+r.folio+',this)"><i data-lucide="pencil"></i>Editar</button>'
+      +'<button type="button" class="ib ib-dl" aria-label="Descargar el PDF del Informe Flash N° '+n+'" onclick="descargarInforme('+r.folio+',this)"><i data-lucide="file-down"></i>Descargar</button>'
+      +'<button type="button" class="ib-del" title="Eliminar este informe" aria-label="Eliminar el Informe Flash N° '+n+'" onclick="pedirEliminar('+r.folio+',\''+emp+'\')"><i data-lucide="trash-2"></i></button></div></div>';
+  }).join("");
+  renderIcons(box);
+  if(RESALTAR!=null){const el=$("ir-"+RESALTAR);RESALTAR=null;if(el){el.classList.add("hl");el.scrollIntoView({block:"center"});}}
+}
+/* Editar: carga el informe guardado en el formulario (modo corrección) */
+let _edOcupado=false;
+async function editarInforme(folio,el){
+  if(_edOcupado||!SB)return;
+  if(state.modoEdicion&&state.folio===folio&&state.sucio){irA("editar");return;}   // ya está abierto con cambios: se continúa
+  if(hayCambiosSinGuardar()){
+    const msg=state.modoEdicion
+      ?"El Informe Flash N° "+folioStr()+" tiene cambios sin guardar.\n\n¿Descartarlos y abrir el N° "+pad3(folio)+"?"
+      :"Tienes un informe en curso que aún no se ha generado.\n\n¿Descartarlo y abrir el Informe Flash N° "+pad3(folio)+" para editarlo?";
+    if(!confirm(msg))return;
+  }
+  _edOcupado=true;const h=el?el.innerHTML:"";
+  if(el){el.disabled=true;el.innerHTML='<i data-lucide="loader" class="spin"></i>Abriendo…';renderIcons(el);}
+  try{await cargarInforme(folio);irA("editar");}
+  catch(e){alert("No se pudo abrir el Informe Flash N° "+pad3(folio)+".\n\n"+(textoError(e)||"Intenta nuevamente."));}
+  finally{_edOcupado=false;if(el){el.disabled=false;el.innerHTML=h;}}
+}
+/* Descargar: genera el PDF de un informe guardado SIN cargarlo en el formulario (lo abierto no cambia) */
 let _dlOcupado=false;
 async function descargarInforme(folio,el){
   if(_dlOcupado||!SB)return;_dlOcupado=true;
-  const item=el&&el.closest?el.closest(".pk-item"):null,box=el&&el.classList&&el.classList.contains("pk-dl")?el:(item?item.querySelector(".pk-dlico"):null),ico=box?box.innerHTML:"";
-  const fin=(ok)=>{if(item)item.classList.remove("busy");if(box){box.innerHTML=ok?'<i data-lucide="check"></i>':ico;box.classList.toggle("pk-ok",!!ok);renderIcons();
-    if(ok)setTimeout(()=>{box.innerHTML=ico;box.classList.remove("pk-ok");},2200);}};
-  if(item)item.classList.add("busy");if(box){box.innerHTML='<i data-lucide="loader" class="spin"></i>';renderIcons();}
+  const h=el?el.innerHTML:"";let ok=false;
+  if(el){el.disabled=true;el.innerHTML='<i data-lucide="loader" class="spin"></i>Descargando…';renderIcons(el);}
   try{
     const {data,error}=await rpcLectura('obtener_informe_flash',{p_folio:folio});
     if(error) throw error;
     const row=Array.isArray(data)?data[0]:data;
     if(!row||!row.contenido) throw new Error("No se encontraron los datos del informe.");
-    await descargarPDF(modeloDesdeFila(row));
-    fin(true);
+    await descargarPDF(modeloDesdeFila(row));ok=true;
   }catch(e){
-    fin(false);
-    alert("No se pudo descargar el Informe Flash N° "+String(folio).padStart(3,'0')+".\n\n"+(e&&e.message?e.message:e));
-  }finally{_dlOcupado=false;}
+    alert("No se pudo descargar el Informe Flash N° "+pad3(folio)+".\n\n"+(e&&e.message?e.message:e));
+  }finally{
+    _dlOcupado=false;
+    if(el){
+      if(ok){el.classList.add("ok");el.innerHTML='<i data-lucide="check"></i>Descargado';renderIcons(el);
+        setTimeout(()=>{el.classList.remove("ok");el.innerHTML=h;el.disabled=false;},2200);}
+      else{el.innerHTML=h;el.disabled=false;}
+    }
+  }
 }
-function cerrarPicker(){$("pickerOverlay").style.display="none";}
 
 /* ---------- ELIMINAR INFORME (protegido por contraseña) ---------- */
 /* La clave NO viaja en claro en el archivo: aquí sólo se guarda su huella (hash),
@@ -1909,12 +2136,11 @@ async function confirmarEliminar(){
     if(row && row.eliminado===false) throw new Error("El informe N° "+String(folio).padStart(3,'0')+" ya no existe en la base de datos.");
     cerrarEliminar();
     // Si el informe eliminado era el que está cargado en pantalla, se limpia todo.
-    if(state.folio===folio){
-      state.folio=null; state.informe_id=null; state.version=1; state.emitido=false; state.modoEdicion=false;
-      const b=$("btnGenerar"); if(b){b.disabled=false;b.innerHTML='<i data-lucide="check-circle-2"></i>'+txtBtnGuardar();renderIcons();}
-    }
+    if(state.folio===folio) limpiarFormulario();
+    if(LISTA){LISTA=LISTA.filter(r=>r.folio!==folio);_listaSig=JSON.stringify(LISTA);}
+    if(VISTA==="informes")pintarLista();
     alert("✔ INFORME FLASH N° "+String(folio).padStart(3,'0')+" eliminado de la base de datos.");
-    abrirPicker();
+    refrescarLista().then(c=>{if(c&&VISTA==="informes")pintarLista();});
   }catch(e){
     const m=(e&&e.message?e.message:String(e));
     $("delBtnOk").disabled=false; $("delBtnCancel").disabled=false; $("delBtnOk").textContent="Eliminar";
@@ -1923,13 +2149,12 @@ async function confirmarEliminar(){
     else _delError("No se pudo eliminar: "+m);
   }
 }
+/* Carga un informe guardado en el formulario (modo corrección). Si falla, lanza el error a quien la llama. */
 async function cargarInforme(folio){
-  $("pickerList").innerHTML='<div class="pk-load">Cargando informe N° '+String(folio).padStart(3,'0')+'…</div>';
-  try{
     const {data,error}=await rpcLectura('obtener_informe_flash',{p_folio:folio});
     if(error) throw error;
     const row=Array.isArray(data)?data[0]:data;
-    if(!row||!row.contenido) throw new Error("sin datos");
+    if(!row||!row.contenido) throw new Error("No se encontraron los datos del informe.");
     const c=row.contenido;
     state.tipo_incidente=c.tipo_incidente||"";
     state.fecha=c.fecha_evento||""; state.hora=c.hora_evento||"";
@@ -1948,12 +2173,10 @@ async function cargarInforme(folio){
     let ri=CATALOGOS.riesgos.findIndex(r=>r.codigo===c.riesgo_codigo); if(ri<0)ri=CATALOGOS.riesgos.findIndex(r=>up(r.nombre)===up(c.riesgo_nombre||"__x__")); state.riesgo=ri>=0?ri:null;
     state.informe_id=row.informe_id; state.folio=row.folio; state.version=row.version||1; state.emitido=true; state.modoEdicion=true; state.anio=anioDeFila(row);
     state.acciones.forEach(a=>{if(!acciones.includes(a))acciones.push(a);});
-    cerrarPicker(); hidratarFormulario();
+    state.sucio=false;
+    hidratarFormulario();
+    const b=$("btnGenerar"); if(b){b.disabled=false;b.innerHTML='<i data-lucide="check-circle-2"></i>'+txtBtnGuardar();}
     state.step=0; $("previewArea").style.display="none"; $("formArea").style.display="block"; showStep();
-    alert("Informe N° "+folioStr()+" cargado. Corrige lo que necesites y, al final, presiona «Guardar correcciones».");
-  }catch(e){
-    $("pickerList").innerHTML='<div class="pk-load">No se pudo cargar el informe. Intenta nuevamente.</div>';
-  }
 }
 function hidratarFormulario(){
   renderSeg(); adaptByType();
@@ -1976,12 +2199,10 @@ function hidratarEmpresaContrato(){
   c.innerHTML='<option value="">Seleccione contrato…</option>'+ctos.map((x,i)=>`<option value="${i}" ${((x.numero+" — "+x.servicio)===state.contrato)?'selected':''}>${x.numero} — ${up(x.servicio.substring(0,58))}${x.servicio.length>58?'…':''}</option>`).join("");
   c._ctos=ctos;
 }
-function nuevoInforme(){
-  const hayDatos = state.tipo_incidente||state.empresa||state.actividad||state.queOcurrio||state.descripcion||state.fotos.length||state.emitido;
-  if(hayDatos && !confirm("¿Empezar un Informe Flash nuevo desde cero? Se borrarán los datos que no hayas guardado.")) return;
+function limpiarFormulario(){
   Object.assign(state,{step:0,tipo_incidente:"",fecha:"",hora:"",empresa:"",contrato:"",gerencia:"",direccion:"",area:"",lugar:"",
     expA:"",expM:"",antA:"",antM:"",actividad:"",queOcurrio:"",parteCuerpo:"",atencion:"",otros:"",
-    descripcion:"",riesgo:null,acciones:[],fotos:[],folio:null,informe_id:null,version:1,emitido:false,modoEdicion:false,anio:null});
+    descripcion:"",riesgo:null,acciones:[],fotos:[],folio:null,informe_id:null,version:1,emitido:false,modoEdicion:false,anio:null,sucio:false});
   acciones.length=0; CATALOGOS.acciones.forEach(a=>acciones.push(a));
   ["fecha","hora","area","lugar","actividad","queOcurrio","parteCuerpo","otros","expA","expM","antA","antM"].forEach(k=>{const el=$(k);if(el)el.value="";});
   if($("descGen")){$("descGen").value=""; $("descGen").placeholder="Completa los campos y presiona «Generar redacción»";}
@@ -1990,9 +2211,11 @@ function nuevoInforme(){
   fillGerencias(); $("gerencia").value=""; $("direccion").disabled=true; $("direccion").innerHTML='<option>Seleccione gerencia primero</option>';
   fillDescSelects();
   renderRiesgos(); renderAcciones(); renderPhotos();
+  const now=new Date();$("fecha").value=fechaHoy(now);$("hora").value=now.toTimeString().slice(0,5);
   const b=$("btnGenerar"); if(b){b.disabled=false;b.innerHTML='<i data-lucide="check-circle-2"></i>'+txtBtnGuardar();}
   $("previewArea").style.display="none"; $("formArea").style.display="block";
-  showStep(); window.scrollTo({top:0,behavior:"smooth"});
+  ["alert0","alert1","alert2","alert3","alert4"].forEach(id=>{const a=$(id);if(a)a.classList.remove("show");});
+  showStep();
 }
 function txtBtnGuardar(){return state.modoEdicion?'Guardar correcciones':'Generar Informe Flash';}
 
@@ -2003,12 +2226,16 @@ function initEvents(){
   $("gerencia").addEventListener("change",onGerencia);
   $("direccion").addEventListener("change",onDireccion);
   $("atencion").addEventListener("change",e=>state.atencion=e.target.value);
+  // todo cambio que haga el usuario en el formulario queda marcado como «sin guardar»
+  ["input","change"].forEach(ev=>$("formArea").addEventListener(ev,()=>{state.sucio=true;}));
 }
 function init(){
   renderStepper();renderSeg();fillEmpresas();fillGerencias();fillDescSelects();adaptByType();renderRiesgos();renderAcciones();renderPhotos();initEvents();showStep();
-  const now=new Date();$("fecha").value=now.toISOString().slice(0,10);$("hora").value=now.toTimeString().slice(0,5);
+  const now=new Date();$("fecha").value=fechaHoy(now);$("hora").value=now.toTimeString().slice(0,5);
   if($("anioPie"))$("anioPie").textContent=now.getFullYear();
   renderIcons();
+  window.addEventListener("hashchange",ruta);
+  ruta();
 }
 init();
 </script>
