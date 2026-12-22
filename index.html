@@ -713,6 +713,15 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .descbox .dh span{font-size:10.5px;color:var(--muted);font-weight:600;margin-left:auto}
 .descbox textarea{background:#fff;border-color:#BFE1E6;min-height:120px}
 
+/* Informes en revisión (borradores, N° por asignar) */
+.est-borr{font-size:11.5px;font-weight:600;color:var(--mu2);text-align:center;margin-top:-8px;display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap}
+.est-borr[hidden]{display:none}
+.est-borr svg{width:14px;height:14px;flex:none}
+.est-borr.ok{color:#05606B}.est-borr.mal{color:var(--no)}
+.ir-n.pa{font:800 10px/1.2 Montserrat,Arial,sans-serif;color:var(--or);white-space:normal;letter-spacing:.02em}
+.chip-rev{display:inline-block;margin-top:4px;font:700 9.5px/1 Montserrat,Arial,sans-serif;letter-spacing:.03em;padding:4px 8px;border-radius:999px;background:#FFF6E0;color:#6B4A00;border:1px solid #F6D58A;text-transform:uppercase}
+.ir.borr{background:#FFFCF5}
+.nx .av.pa{font-size:9.5px;letter-spacing:.02em}
 /* Aviso «Vista previa» al final del paso 06 */
 .pv-cta{margin-top:22px;padding:16px 18px;background:var(--tet);border:1px solid #CFE8EC;border-radius:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .pv-ic{width:38px;height:38px;border-radius:12px;background:var(--te);color:#fff;display:grid;place-items:center;flex:none}
@@ -1052,7 +1061,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
             <textarea id="descGen" placeholder="Completa los campos y presiona «Generar redacción»"></textarea>
             <div style="margin-top:11px;display:flex;gap:10px;flex-wrap:wrap">
               <button class="btn btn-primary" style="padding:10px 16px" onclick="generarDescripcion()"><i data-lucide="wand-2"></i>Generar redacción</button>
-              <button class="btn btn-ghost" style="padding:10px 16px" onclick="document.getElementById('descGen').value='';state.descripcion='';state.sucio=true;"><i data-lucide="eraser"></i>Limpiar</button>
+              <button class="btn btn-ghost" style="padding:10px 16px" onclick="document.getElementById('descGen').value='';state.descripcion='';marcarCambio();"><i data-lucide="eraser"></i>Limpiar</button>
             </div>
           </div>
         </div>
@@ -1125,6 +1134,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
           <button class="btn btn-amber" onclick="exportPDF()"><i data-lucide="file-down"></i>Descargar PDF</button>
           <button class="btn btn-primary" id="btnGenerar" onclick="generarInforme()"><i data-lucide="check-circle-2"></i>Generar Informe Flash</button>
         </div>
+        <div class="est-borr" id="estBorr" role="status" aria-live="polite" hidden></div>
         <div class="rp-frame" id="rpFrame"><div class="rp-scale" id="rpScale"><div class="reporte" id="reporte"></div></div></div>
       </div>
     </div>
@@ -1190,7 +1200,9 @@ const ATENCIONES=["SIN LESIÓN / NO REQUIRIÓ ATENCIÓN","ATENCIÓN INICIAL EN T
 const state={step:0,tipo_incidente:"",fecha:"",hora:"",empresa:"",contrato:"",gerencia:"",direccion:"",area:"",lugar:"",
   expA:"",expM:"",antA:"",antM:"",actividad:"",queOcurrio:"",parteCuerpo:"",atencion:"",otros:"",
   descripcion:"",riesgo:null,acciones:[],fotos:[],folio:null,informe_id:null,version:1,emitido:false,modoEdicion:false,anio:null,
-  sucio:false};   // sucio: hay cambios hechos por el usuario que aún no se guardan en la base
+  sucio:false,borrador_id:null};   // sucio: cambios aún no guardados · borrador_id: informe en revisión (N° por asignar)
+let _rev=0;
+function marcarCambio(){state.sucio=true;_rev++;}
 const acciones=[...CATALOGOS.acciones];
 const $=id=>document.getElementById(id);
 const up=s=>(s||"").toString().toUpperCase();
@@ -1237,9 +1249,9 @@ function renderSeg(){
   }
   renderIcons();
 }
-function pickTipo(k){state.sucio=true;const ks=clavesDeTipo(state.tipo_incidente),i=ks.indexOf(k);if(i>=0)ks.splice(i,1);else ks.push(k);
+function pickTipo(k){marcarCambio();const ks=clavesDeTipo(state.tipo_incidente),i=ks.indexOf(k);if(i>=0)ks.splice(i,1);else ks.push(k);
   state.tipo_incidente=tipoDesdeClaves(ks);if(state.tipo_incidente)$("alert0").classList.remove("show");renderSeg();adaptByType();}
-function pickInc(v){state.sucio=true;state.tipo_incidente=v;$("alert0").classList.remove("show");renderSeg();adaptByType();}
+function pickInc(v){marcarCambio();state.tipo_incidente=v;$("alert0").classList.remove("show");renderSeg();adaptByType();}
 
 function adaptByType(){
   const f=incFlag();const personas=f==="personas",equipos=f==="equipos";
@@ -1318,7 +1330,7 @@ function componerDescripcionBase(){
   return out.join(" ");
 }
 async function generarDescripcion(){
-  state.sucio=true;
+  marcarCambio();
   bindStep2();
   const base=componerDescripcionBase();
   state.descripcion=base;
@@ -1351,21 +1363,21 @@ function renderRiesgos(){
   }).join("");
   renderIcons();
 }
-function pickRiesgo(i){state.sucio=true;state.riesgo=i;renderRiesgos();$("alert3").classList.remove("show");}
+function pickRiesgo(i){marcarCambio();state.riesgo=i;renderRiesgos();$("alert3").classList.remove("show");}
 
 /* ---------- STEP 4 ---------- */
 function renderAcciones(){
   $("accList").innerHTML=acciones.map((a,i)=>`<div class="acc ${state.acciones.includes(a)?'sel':''}" onclick="toggleAcc(${i})"><div class="box"><i data-lucide="check"></i></div><div class="atxt">${a}</div></div>`).join("");
   renderIcons();
 }
-function toggleAcc(i){state.sucio=true;const a=acciones[i];const k=state.acciones.indexOf(a);if(k>=0)state.acciones.splice(k,1);else state.acciones.push(a);renderAcciones();$("alert4").classList.remove("show");}
-function addAccion(){const v=up($("newAcc").value.trim());if(!v)return;state.sucio=true;if(!acciones.includes(v)){acciones.push(v);state.acciones.push(v);}$("newAcc").value="";renderAcciones();}
+function toggleAcc(i){marcarCambio();const a=acciones[i];const k=state.acciones.indexOf(a);if(k>=0)state.acciones.splice(k,1);else state.acciones.push(a);renderAcciones();$("alert4").classList.remove("show");}
+function addAccion(){const v=up($("newAcc").value.trim());if(!v)return;marcarCambio();if(!acciones.includes(v)){acciones.push(v);state.acciones.push(v);}$("newAcc").value="";renderAcciones();}
 
 /* ---------- STEP 5 PHOTO ---------- */
 let camStream=null;const MAXF=3;
 $("fileInput").addEventListener("change",e=>{[...e.target.files].forEach(f=>loadImg(f));e.target.value="";});
 function loadImg(file){if(state.fotos.length>=MAXF)return;const r=new FileReader();r.onload=ev=>compress(ev.target.result);r.readAsDataURL(file);}
-function compress(dataUrl){if(state.fotos.length>=MAXF)return;const img=new Image();img.onload=()=>{const max=1400;let{width:w,height:h}=img;if(w>max){h=h*max/w;w=max;}const cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(img,0,0,w,h);state.fotos.push(cv.toDataURL("image/jpeg",.82));state.sucio=true;renderPhotos();};img.src=dataUrl;}
+function compress(dataUrl){if(state.fotos.length>=MAXF)return;const img=new Image();img.onload=()=>{const max=1400;let{width:w,height:h}=img;if(w>max){h=h*max/w;w=max;}const cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(img,0,0,w,h);state.fotos.push(cv.toDataURL("image/jpeg",.82));marcarCambio();renderPhotos();};img.src=dataUrl;}
 function renderPhotos(){
   const g=$("photoGrid");if(!g)return;
   if(!state.fotos.length){g.innerHTML='<div class="photo-empty"><div class="pe-ic"><i data-lucide="camera"></i></div><div style="font-weight:700;font-size:13px;color:var(--ink-2)">Arrastra imágenes o usa los botones</div><div class="hint" style="margin-top:3px">Hasta 3 fotografías · JPG / PNG</div></div>';}
@@ -1373,7 +1385,7 @@ function renderPhotos(){
   const full=state.fotos.length>=MAXF;$("btnUpload").disabled=full;$("btnCam").disabled=full;
   $("photoHint").textContent=`${state.fotos.length} de ${MAXF} fotografías agregadas.`;renderIcons();
 }
-function removeFoto(i){state.fotos.splice(i,1);state.sucio=true;renderPhotos();}
+function removeFoto(i){state.fotos.splice(i,1);marcarCambio();renderPhotos();}
 async function startCamera(){if(state.fotos.length>=MAXF){alert("Máximo 3 fotografías.");return;}try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});$("cam").srcObject=camStream;$("camWrap").style.display="flex";}catch(e){alert("No se pudo acceder a la cámara: "+e.message);}}
 function stopCamera(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}$("camWrap").style.display="none";}
 function snap(){const v=$("cam");const cv=$("snapCanvas");cv.width=v.videoWidth;cv.height=v.videoHeight;cv.getContext("2d").drawImage(v,0,0);compress(cv.toDataURL("image/jpeg",.85));stopCamera();}
@@ -1438,6 +1450,7 @@ function goPreview(){
   if(state.riesgo===null){state.step=3;showStep();return;}
   if(state.acciones.length===0){state.step=4;showStep();return;}
   renderReporte();const _gb=$("btnGenerar");if(_gb){_gb.disabled=false;_gb.innerHTML='<i data-lucide="check-circle-2"></i>'+txtBtnGuardar();renderIcons();}$("formArea").style.display="none";$("previewArea").style.display="block";window.scrollTo({top:0,behavior:"smooth"});fitReporte();
+  if(!state.emitido&&!state.modoEdicion)guardarBorrador();else estadoBorrador("");   // sin número todavía: queda «en revisión» en la lista
 }
 function backToForm(){$("previewArea").style.display="none";$("formArea").style.display="block";showStep();}
 /* Fecha local (no UTC): evita que después de las 21:00 en Chile se proponga la fecha del día siguiente */
@@ -1891,9 +1904,114 @@ async function exportPDF(){
   if(_pdfOcupado)return;_pdfOcupado=true;
   const bt=document.querySelector(".preview-toolbar .btn-amber"),bh=bt?bt.innerHTML:"";
   if(bt){bt.disabled=true;bt.innerHTML='<i data-lucide="loader"></i>Preparando PDF…';renderIcons();}
-  try{await descargarPDF(modeloDesdeEstado());}
+  try{if(!state.emitido&&!state.modoEdicion)guardarBorrador();await descargarPDF(modeloDesdeEstado());}
   catch(e){console.error(e);alert("No se pudo generar el PDF.\n\n"+(e&&e.message?e.message:e));}
   finally{_pdfOcupado=false;if(bt){bt.disabled=false;bt.innerHTML=bh;}}
+}
+/* Sube a 'evidencias' las fotos que aún no están alojadas; devuelve las URL (y las deja en el formulario) */
+async function subirFotos(){
+  const urls=[];if(!state.fotos.length)return urls;
+  const folder=nuevoId();
+  for(let i=0;i<state.fotos.length;i++){
+    const f=state.fotos[i];
+    if(/^https?:/i.test(f)){urls.push(f);continue;}   // foto ya alojada: se reutiliza
+    const path=folder+"/foto_"+(i+1)+".jpg";
+    const r=await SB.storage.from('evidencias').upload(path,dataURLtoBlob(f),{contentType:'image/jpeg',upsert:true});
+    if(r.error) throw new Error("Al subir la foto "+(i+1)+": "+r.error.message);
+    urls.push(SB.storage.from('evidencias').getPublicUrl(path).data.publicUrl);
+  }
+  state.fotos=urls.slice();
+  return urls;
+}
+function armarPayload(fotoUrls){
+  const rf=CATALOGOS.riesgos[state.riesgo]||{};
+  return {
+    tipo_incidente:state.tipo_incidente, fecha_evento:state.fecha||null, hora_evento:state.hora||null,
+    empresa:up(state.empresa), contrato:up(state.contrato), gerencia:up(state.gerencia), direccion:up(state.direccion), area:up(state.area), lugar:up(state.lugar),
+    exp_anios:state.expA||null, exp_meses:state.expM||null, antig_anios:state.antA||null, antig_meses:state.antM||null,
+    actividad:up(state.actividad), que_ocurrio:up(state.queOcurrio),
+    parte_cuerpo:up(state.parteCuerpo), atencion:up(state.atencion), otros:up(state.otros),
+    descripcion:up(($("descGen")&&$("descGen").value)||state.descripcion),
+    riesgo_codigo:rf.codigo||"", riesgo_nombre:up(rf.nombre||""),
+    acciones:state.acciones.map(up), fotos:fotoUrls, creado_por:""
+  };
+}
+function nuevoId(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
+  const b=new Uint8Array(16);(window.crypto||{getRandomValues:a=>{for(let i=0;i<a.length;i++)a[i]=Math.random()*256|0;return a;}}).getRandomValues(b);
+  b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
+  return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);}
+
+/* ---------- INFORMES EN REVISIÓN (borradores: aún sin número) ----------
+   Al abrir la vista previa o descargar el PDF borrador de un informe nuevo, se guarda en la base como
+   «N° POR ASIGNAR». Aparece primero en «Informes existentes» para editarlo; al generarlo recibe su número
+   y el borrador se borra. Requiere 07_borradores.sql en Supabase (si falta, la app funciona igual). */
+let _bGuardando=null,_bPendiente=false,_borrOK=null;   // _borrOK: null = aún no se sabe si existe 07_borradores.sql
+const esFaltaFuncion=e=>/could not find the function|PGRST202|schema cache/i.test(textoError(e));
+function estadoBorrador(k,det){
+  const e=$("estBorr");if(!e)return;
+  const T={guardando:['loader','Guardando como informe en revisión…',''],ok:['cloud-check','Guardado como informe en revisión: aparece en «Informes existentes» como N° POR ASIGNAR hasta que lo generes.','ok'],
+    falta:['alert-circle','No se pudo guardar como informe en revisión: falta ejecutar 07_borradores.sql en Supabase.','mal'],
+    error:['alert-circle','No se pudo guardar como informe en revisión'+(det?' ('+escX(textoError(det))+')':'')+'. Se volverá a intentar al descargar el PDF o al volver a la vista previa.','mal']}[k];
+  if(!T){e.hidden=true;e.innerHTML="";return;}
+  e.hidden=false;e.className="est-borr "+T[2];e.innerHTML='<i data-lucide="'+T[0]+'"'+(k==="guardando"?' class="spin"':'')+'></i><span>'+T[1]+'</span>';renderIcons(e);
+}
+function guardarBorrador(){
+  if(!SB||state.emitido||state.modoEdicion)return Promise.resolve();
+  if(_bGuardando){_bPendiente=true;return _bGuardando;}
+  estadoBorrador("guardando");
+  _bGuardando=(async()=>{
+    const r0=_rev;
+    try{
+      if(_borrOK===null){const r=await rpcLectura('listar_borradores_flash');_borrOK=r.error?(esFaltaFuncion(r.error)?false:null):true;}
+      if(_borrOK===false){estadoBorrador("falta");return;}   // sin 07_borradores.sql no se sube nada
+      const id=state.borrador_id||nuevoId(),payload=armarPayload(await subirFotos());
+      const {error}=await SB.rpc('guardar_borrador_flash',{p_id:id,payload});
+      if(error)throw error;
+      if(!state.emitido&&!state.modoEdicion&&(!state.borrador_id||state.borrador_id===id)){
+        state.borrador_id=id;encabezadoForm();
+        if(_rev===r0)state.sucio=false;   // nada cambió mientras se guardaba: no hay datos que perder
+        estadoBorrador("ok");
+        _listaSig="";refrescarLista().then(c=>{if(c&&VISTA==="informes")pintarLista();});
+      }
+    }catch(e){if(esFaltaFuncion(e))_borrOK=false;estadoBorrador(_borrOK===false?"falta":"error",e);}
+    finally{_bGuardando=null;if(_bPendiente){_bPendiente=false;guardarBorrador();}}
+  })();
+  return _bGuardando;
+}
+function quitarBorradorDeLista(id){if(BORR){BORR=BORR.filter(b=>b.borrador_id!==id);_listaSig="";}}
+function filaDeBorrador(c){return {folio:null,version:1,contenido:c||{}};}
+async function obtenerBorrador(id){
+  const {data,error}=await rpcLectura('obtener_borrador_flash',{p_id:id});
+  if(error)throw error;
+  const row=Array.isArray(data)?data[0]:data;
+  if(!row||!row.contenido)throw new Error("Este informe en revisión ya no existe (quizás ya se generó con su número).");
+  return row;
+}
+let _ebOcupado=false;
+async function editarBorrador(id,el){
+  if(_ebOcupado||!SB)return;
+  if(state.borrador_id===id&&!state.emitido&&!state.modoEdicion){irA("nuevo");return;}   // ya está abierto: se continúa
+  if(hayCambiosSinGuardar()&&!confirm((state.modoEdicion?"El Informe Flash N° "+folioStr()+" tiene cambios sin guardar.":"Tienes un informe en curso con cambios sin guardar.")+"\n\n¿Descartarlos y abrir el informe en revisión?"))return;
+  _ebOcupado=true;const h=el?el.innerHTML:"";
+  if(el){el.disabled=true;el.innerHTML='<i data-lucide="loader" class="spin"></i>Abriendo…';renderIcons(el);}
+  try{
+    const row=await obtenerBorrador(id);
+    limpiarFormulario();
+    estadoDesdeContenido(row.contenido);
+    Object.assign(state,{borrador_id:id,folio:null,informe_id:null,version:1,emitido:false,modoEdicion:false,anio:null,sucio:false});
+    hidratarFormulario();estadoBorrador("");
+    state.step=0;$("previewArea").style.display="none";$("formArea").style.display="block";showStep();
+    irA("nuevo");encabezadoForm();
+  }catch(e){alert("No se pudo abrir el informe en revisión.\n\n"+(textoError(e)||"Intenta nuevamente."));}
+  finally{_ebOcupado=false;if(el&&el.isConnected){el.disabled=false;el.innerHTML=h;}}
+}
+async function descargarBorrador(id,el){
+  if(_dlOcupado||!SB)return;_dlOcupado=true;
+  const h=el?el.innerHTML:"";let ok=false;
+  if(el){el.disabled=true;el.innerHTML='<i data-lucide="loader" class="spin"></i>Descargando…';renderIcons(el);}
+  try{const row=await obtenerBorrador(id);await descargarPDF(modeloDesdeFila(filaDeBorrador(row.contenido)));ok=true;}
+  catch(e){alert("No se pudo descargar el informe en revisión.\n\n"+(textoError(e)||e));}
+  finally{_dlOcupado=false;if(el){if(ok){el.classList.add("ok");el.innerHTML='<i data-lucide="check"></i>Descargado';renderIcons(el);setTimeout(()=>{el.classList.remove("ok");el.innerHTML=h;el.disabled=false;},2200);}else{el.innerHTML=h;el.disabled=false;}}}
 }
 function dataURLtoBlob(d){const p=d.split(',');const mime=(p[0].match(/:(.*?);/)||[])[1]||'image/jpeg';const bin=atob(p[1]);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime});}
 function setGenBusy(on,txt){document.querySelectorAll('.preview-toolbar .btn').forEach(x=>x.disabled=on);const b=$("btnGenerar");if(b){b.innerHTML=on?('<i data-lucide="loader"></i>'+(txt||'Generando…')):('<i data-lucide="check-circle-2"></i>'+txtBtnGuardar());renderIcons();}}
@@ -1902,31 +2020,9 @@ async function generarInforme(){
   if(!SB){alert("Sin conexión con la base de datos. Verifica la configuración de Supabase (URL y clave) en el archivo.");return;}
   setGenBusy(true,"Generando…");
   try{
-    // 1) subir fotos al bucket 'evidencias'
-    const fotoUrls=[];
-    if(state.fotos.length){
-      const folder=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('f'+new Date().getTime());
-      for(let i=0;i<state.fotos.length;i++){
-        const f=state.fotos[i];
-        if(/^https?:/i.test(f)){ fotoUrls.push(f); continue; }   // foto ya alojada (informe cargado): se reutiliza
-        const path=folder+"/foto_"+(i+1)+".jpg";
-        const up=await SB.storage.from('evidencias').upload(path,dataURLtoBlob(f),{contentType:'image/jpeg',upsert:true});
-        if(up.error) throw new Error("Al subir la foto "+(i+1)+": "+up.error.message);
-        fotoUrls.push(SB.storage.from('evidencias').getPublicUrl(path).data.publicUrl);
-      }
-    }
-    // 2) armar payload (todo en MAYÚSCULAS, como el informe)
-    const rf=CATALOGOS.riesgos[state.riesgo]||{};
-    const payload={
-      tipo_incidente:state.tipo_incidente, fecha_evento:state.fecha||null, hora_evento:state.hora||null,
-      empresa:up(state.empresa), contrato:up(state.contrato), gerencia:up(state.gerencia), direccion:up(state.direccion), area:up(state.area), lugar:up(state.lugar),
-      exp_anios:state.expA||null, exp_meses:state.expM||null, antig_anios:state.antA||null, antig_meses:state.antM||null,
-      actividad:up(state.actividad), que_ocurrio:up(state.queOcurrio),
-      parte_cuerpo:up(state.parteCuerpo), atencion:up(state.atencion), otros:up(state.otros),
-      descripcion:up($("descGen").value||state.descripcion),
-      riesgo_codigo:rf.codigo||"", riesgo_nombre:up(rf.nombre||""),
-      acciones:state.acciones.map(up), fotos:fotoUrls, creado_por:""
-    };
+    // 1) subir fotos al bucket 'evidencias'   2) armar payload (todo en MAYÚSCULAS, como el informe)
+    const fotoUrls=await subirFotos();
+    const payload=armarPayload(fotoUrls);
     // 3) guardar: emitir (nuevo) o sobrescribir (corrección de un informe cargado)
     const res = (state.modoEdicion && state.informe_id)
       ? await SB.rpc('actualizar_informe_flash',{p_informe_id:state.informe_id,payload})
@@ -1937,6 +2033,9 @@ async function generarInforme(){
     state.folio=row.folio; state.informe_id=row.informe_id; state.version=row.version||1; state.emitido=true; if(!state.anio)state.anio=+row.anio||new Date().getFullYear();
     state.sucio=false;
     const _edit=state.modoEdicion;
+    if(!_edit&&state.borrador_id){const bid=state.borrador_id;state.borrador_id=null;quitarBorradorDeLista(bid);
+      SB.rpc('eliminar_borrador_flash',{p_id:bid}).then(()=>{},()=>{});}   // ya tiene número: deja de estar «en revisión»
+    estadoBorrador("");
     encabezadoForm();
     renderReporte();
     setGenBusy(false);
@@ -1988,6 +2087,7 @@ function encabezadoForm(){
   if(VISTA!=="nuevo"&&VISTA!=="editar")return;
   if(state.modoEdicion)encabezado("Corrección · al guardar se mantiene el mismo número","Editar Informe Flash N° "+folioStr(),'<button type="button" class="cta ghost2 sm" onclick="irA(\'informes\')"><i data-lucide="arrow-left"></i>Informes existentes</button>');
   else if(state.emitido)encabezado("Generado y guardado","Informe Flash N° "+folioStr(),'<button type="button" class="cta sm" onclick="irNuevo()"><i data-lucide="plus"></i>Crear otro informe</button>');
+  else if(state.borrador_id)encabezado("En revisión · se guarda sin número hasta que lo generes","Informe en revisión · N° por asignar",'<button type="button" class="cta ghost2 sm" onclick="irA(\'informes\')"><i data-lucide="arrow-left"></i>Informes existentes</button>');
   else encabezado("Reporte preliminar de incidentes · 6 pasos","Crear nuevo informe","");
 }
 /* «Crear nuevo informe»: formulario en blanco. Si hay un informe sin guardar, se pregunta antes de descartarlo. */
@@ -2014,22 +2114,25 @@ function renderInicio(){
 function pintarEnCurso(){
   const b=$("enCurso");if(!b)return;
   if(state.modoEdicion){b.hidden=false;b.innerHTML='<span>Estás editando el <b>Informe Flash N° '+folioStr()+'</b>'+(state.sucio?', con cambios sin guardar':'')+'.</span><button type="button" class="cta ghost2 sm" onclick="irA(\'editar\')">Continuar edición</button>';}
+  else if(state.borrador_id&&!state.emitido){b.hidden=false;b.innerHTML='<span>Tienes abierto un <b>informe en revisión</b> (N° por asignar)'+(state.sucio?', con cambios sin guardar':'')+'.</span><button type="button" class="cta ghost2 sm" onclick="irA(\'nuevo\')">Continuar</button>';}
   else if(hayCambiosSinGuardar()){b.hidden=false;b.innerHTML='<span>Tienes un informe en curso sin generar (paso '+(state.step+1)+' de 6).</span><button type="button" class="cta ghost2 sm" onclick="irA(\'nuevo\')">Continuar</button>';}
   else{b.hidden=true;b.innerHTML="";}
 }
 function pintarRecientes(){
   const box=$("nxRecientes"),tag=$("tagTotal");if(!box)return;
   if(LISTA){
-    tag.textContent=LISTA.length+(LISTA.length===1?" informe guardado":" informes guardados");
-    box.innerHTML=LISTA.length?LISTA.slice(0,5).map(r=>'<button type="button" onclick="verEnLista('+r.folio+')"><span class="av">'+pad3(r.folio)+'</span><span class="nt"><b>'+escX(up(r.empresa||"—"))+'</b><small>'+fmtFecha(r.fecha_evento)+' · '+escX(up(r.area||"Área no indicada"))+'</small></span><i data-lucide="chevron-right"></i></button>').join("")
-      :'<div class="nx-msg">Aún no hay informes guardados.</div>';
+    const B=BORR||[];
+    tag.textContent=LISTA.length+(LISTA.length===1?" informe guardado":" informes guardados")+(B.length?" · "+B.length+" en revisión":"");
+    const it=B.map(r=>'<button type="button" onclick="verEnLista(\''+r.borrador_id+'\')"><span class="av pa" title="N° por asignar">S/N</span><span class="nt"><b>'+escX(up(r.empresa||"—"))+'</b><small>EN REVISIÓN · N° POR ASIGNAR · '+fmtFecha(r.fecha_evento)+'</small></span><i data-lucide="chevron-right"></i></button>')
+      .concat(LISTA.map(r=>'<button type="button" onclick="verEnLista('+r.folio+')"><span class="av">'+pad3(r.folio)+'</span><span class="nt"><b>'+escX(up(r.empresa||"—"))+'</b><small>'+fmtFecha(r.fecha_evento)+' · '+escX(up(r.area||"Área no indicada"))+'</small></span><i data-lucide="chevron-right"></i></button>'));
+    box.innerHTML=it.length?it.slice(0,5).join(""):'<div class="nx-msg">Aún no hay informes guardados.</div>';
     renderIcons(box);
   }else if(_listaErr&&!_listaProm){tag.textContent="Sin conexión";box.innerHTML='<div class="nx-msg">No se pudo cargar la lista en este momento. Puedes abrirla igual con el botón de abajo.</div>';}
   else{tag.textContent="Cargando…";box.innerHTML='<div class="nx-msg">Cargando informes guardados…</div>';}
 }
 
 /* ---------- INFORMES EXISTENTES (lista con Editar · Descargar · Eliminar) ---------- */
-let LISTA=null,_listaErr=null,_listaProm=null,_listaSig="",RESALTAR=null;
+let LISTA=null,BORR=null,_listaErr=null,_listaProm=null,_listaSig="",RESALTAR=null;
 function pad3(n){return String(n).padStart(3,"0");}
 function normTxt(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();}
 /* Lee la lista desde Supabase (con reintento). Devuelve true si cambió lo que hay que mostrar. */
@@ -2038,10 +2141,14 @@ function refrescarLista(){
   if(_listaProm)return _listaProm;
   _listaProm=(async()=>{
     try{
-      const {data,error}=await rpcLectura('listar_informes_flash');
-      if(error)throw error;
-      const filas=(data||[]).slice().sort((a,b)=>b.folio-a.folio),sig=JSON.stringify(filas);
-      const c=sig!==_listaSig||!!_listaErr||!LISTA;LISTA=filas;_listaSig=sig;_listaErr=null;return c;
+      const [r1,r2]=await Promise.all([rpcLectura('listar_informes_flash'),rpcLectura('listar_borradores_flash')]);
+      if(r1.error)throw r1.error;
+      const filas=(r1.data||[]).slice().sort((a,b)=>b.folio-a.folio);
+      // informes en revisión: si falta 07_borradores.sql (o falla la lectura) se conservan los que ya se tenían
+      if(r2.error){if(esFaltaFuncion(r2.error))_borrOK=false;}else _borrOK=true;
+      const borr=r2.error?(BORR||[]):(r2.data||[]).slice().sort((a,b)=>String(b.actualizado).localeCompare(String(a.actualizado)));
+      const sig=JSON.stringify([filas,borr]);
+      const c=sig!==_listaSig||!!_listaErr||!LISTA;LISTA=filas;BORR=borr;_listaSig=sig;_listaErr=null;return c;
     }catch(e){_listaErr=e;return !LISTA;}
     finally{_listaProm=null;}
   })();
@@ -2066,12 +2173,21 @@ function pintarLista(){
     }else box.innerHTML='<div class="il-msg">Cargando informes guardados…</div>';
     cnt.textContent="";return;
   }
-  const pal=q.split(/\s+/).filter(Boolean);
+  const pal=q.split(/\s+/).filter(Boolean),B=BORR||[];
   const F=LISTA.filter(r=>{if(!pal.length)return true;const tx=normTxt([pad3(r.folio),r.folio,r.empresa,r.area,r.descripcion,fmtFecha(r.fecha_evento)].join(" "));return pal.every(p=>tx.includes(p));});
-  cnt.textContent=(pal.length?F.length+" de ":"")+LISTA.length+(LISTA.length===1?" informe":" informes");
-  if(!LISTA.length){box.innerHTML='<div class="il-msg">Aún no hay informes guardados.<div style="margin-top:12px"><button type="button" class="cta sm" onclick="irNuevo()"><i data-lucide="plus"></i>Crear nuevo informe</button></div></div>';renderIcons(box);return;}
-  if(!F.length){box.innerHTML='<div class="il-msg">Ningún informe coincide con «'+escX(qi.value.trim())+'».</div>';return;}
-  box.innerHTML='<div class="ir th" aria-hidden="true"><div>N°</div><div>Fecha</div><div>Empresa</div><div>Descripción</div><div></div></div>'+F.map(r=>{
+  const FB=B.filter(r=>{if(!pal.length)return true;const tx=normTxt(["POR ASIGNAR EN REVISION BORRADOR",r.empresa,r.area,r.descripcion,fmtFecha(r.fecha_evento)].join(" "));return pal.every(p=>tx.includes(p));});
+  cnt.textContent=(pal.length?(F.length+FB.length)+" de ":"")+LISTA.length+(LISTA.length===1?" informe":" informes")+(B.length?" · "+B.length+" en revisión":"");
+  if(!LISTA.length&&!B.length){box.innerHTML='<div class="il-msg">Aún no hay informes guardados.<div style="margin-top:12px"><button type="button" class="cta sm" onclick="irNuevo()"><i data-lucide="plus"></i>Crear nuevo informe</button></div></div>';renderIcons(box);return;}
+  if(!F.length&&!FB.length){box.innerHTML='<div class="il-msg">Ningún informe coincide con «'+escX(qi.value.trim())+'».</div>';return;}
+  box.innerHTML='<div class="ir th" aria-hidden="true"><div>N°</div><div>Fecha</div><div>Empresa</div><div>Descripción</div><div></div></div>'+FB.map(r=>{
+    const id=r.borrador_id,emp=String(r.empresa||"").replace(/[\\'"<>]/g," ");
+    return '<div class="ir borr" id="irb-'+id+'"><div class="ir-n pa"><small>N° </small>POR ASIGNAR</div><div class="ir-f">'+fmtFecha(r.fecha_evento)+'</div>'
+      +'<div class="ir-e"><b>'+escX(up(r.empresa||"—"))+'</b><small>'+escX(up(r.area||"Área no indicada"))+'</small><span class="chip-rev">En revisión</span></div>'
+      +'<div class="ir-d">'+escX(up(r.descripcion||"Sin descripción"))+'</div>'
+      +'<div class="ir-a"><button type="button" class="ib ib-ed" aria-label="Editar el informe en revisión de '+escX(up(r.empresa||""))+'" onclick="editarBorrador(\''+id+'\',this)"><i data-lucide="pencil"></i>Editar</button>'
+      +'<button type="button" class="ib ib-dl" aria-label="Descargar el PDF borrador de '+escX(up(r.empresa||""))+'" onclick="descargarBorrador(\''+id+'\',this)"><i data-lucide="file-down"></i>Descargar</button>'
+      +'<button type="button" class="ib-del" title="Eliminar este informe en revisión" aria-label="Eliminar el informe en revisión" onclick="pedirEliminarBorrador(\''+id+'\',\''+emp+'\')"><i data-lucide="trash-2"></i></button></div></div>';
+  }).join("")+F.map(r=>{
     const n=pad3(r.folio),emp=String(r.empresa||"").replace(/[\\'"<>]/g," ");
     return '<div class="ir" id="ir-'+r.folio+'"><div class="ir-n"><small>N° </small>'+n+'</div><div class="ir-f">'+fmtFecha(r.fecha_evento)+'</div>'
       +'<div class="ir-e"><b>'+escX(up(r.empresa||"—"))+'</b><small>'+escX(up(r.area||"Área no indicada"))+'</small></div>'
@@ -2081,7 +2197,7 @@ function pintarLista(){
       +'<button type="button" class="ib-del" title="Eliminar este informe" aria-label="Eliminar el Informe Flash N° '+n+'" onclick="pedirEliminar('+r.folio+',\''+emp+'\')"><i data-lucide="trash-2"></i></button></div></div>';
   }).join("");
   renderIcons(box);
-  if(RESALTAR!=null){const el=$("ir-"+RESALTAR);RESALTAR=null;if(el){el.classList.add("hl");el.scrollIntoView({block:"center"});}}
+  if(RESALTAR!=null){const el=$((typeof RESALTAR==="string"?"irb-":"ir-")+RESALTAR);RESALTAR=null;if(el){el.classList.add("hl");el.scrollIntoView({block:"center"});}}
 }
 /* Editar: carga el informe guardado en el formulario (modo corrección) */
 let _edOcupado=false;
@@ -2128,7 +2244,7 @@ async function descargarInforme(folio,el){
 /* La clave NO viaja en claro en el archivo: aquí sólo se guarda su huella (hash),
    igual que la clave de ingreso. Además, la base de datos vuelve a validarla en la
    función eliminar_informe_flash(), así que nadie puede borrar leyendo este HTML. */
-var _delFolio=null;
+var _delFolio=null,_delBorr=null;
 function _hashClave(s){var x=5381;for(var i=0;i<s.length;i++){x=((x*33)^s.charCodeAt(i))>>>0;}return x;}
 var DEL_PASS_HASH=1160008461;
 function pedirEliminar(folio,empresa){
@@ -2140,16 +2256,37 @@ function pedirEliminar(folio,empresa){
   renderIcons();
   setTimeout(function(){var i=$("delPass"); if(i)i.focus();},60);
 }
-function cerrarEliminar(){$("delOverlay").style.display="none"; _delFolio=null;}
+function cerrarEliminar(){$("delOverlay").style.display="none"; _delFolio=null; _delBorr=null;}
+function pedirEliminarBorrador(id,empresa){
+  pedirEliminar(0,empresa); _delFolio=null; _delBorr=id;
+  $("delSub").innerHTML='Vas a eliminar el <b>informe en revisión (N° por asignar)</b>'+(empresa?' — '+up(empresa):'')+'.<br>Esta acción es permanente y no se puede deshacer. Ingresa la contraseña para confirmar.';
+}
 function _delError(msg){var e=$("delErr"); e.textContent=msg; e.style.display="block";}
 async function confirmarEliminar(){
-  if(_delFolio==null) return;
+  if(_delFolio==null&&_delBorr==null) return;
   const clave=($("delPass").value||"").trim();
   if(_hashClave(clave)!==DEL_PASS_HASH){
     _delError("Contraseña incorrecta. El informe NO fue eliminado.");
     $("delPass").value=""; $("delPass").focus(); return;
   }
   if(!SB){_delError("Sin conexión con la base de datos.");return;}
+  if(_delBorr!=null){   // informe en revisión (sin número)
+    const id=_delBorr;
+    $("delBtnOk").disabled=true; $("delBtnCancel").disabled=true; $("delBtnOk").textContent="Eliminando…";
+    try{
+      const {error}=await SB.rpc('eliminar_borrador_flash',{p_id:id});
+      if(error) throw error;
+      cerrarEliminar();
+      if(state.borrador_id===id) state.borrador_id=null;
+      quitarBorradorDeLista(id); if(VISTA==="informes")pintarLista();
+      alert("✔ Informe en revisión eliminado.");
+      refrescarLista().then(c=>{if(c&&VISTA==="informes")pintarLista();});
+    }catch(e){
+      $("delBtnOk").disabled=false; $("delBtnCancel").disabled=false; $("delBtnOk").textContent="Eliminar";
+      _delError("No se pudo eliminar: "+textoError(e));
+    }
+    return;
+  }
   $("delBtnOk").disabled=true; $("delBtnCancel").disabled=true; $("delBtnOk").textContent="Eliminando…";
   $("delErr").style.display="none";
   const folio=_delFolio;
@@ -2179,7 +2316,14 @@ async function cargarInforme(folio){
     if(error) throw error;
     const row=Array.isArray(data)?data[0]:data;
     if(!row||!row.contenido) throw new Error("No se encontraron los datos del informe.");
-    const c=row.contenido;
+    estadoDesdeContenido(row.contenido);
+    state.informe_id=row.informe_id; state.folio=row.folio; state.version=row.version||1; state.emitido=true; state.modoEdicion=true; state.anio=anioDeFila(row);
+    state.borrador_id=null; state.sucio=false;
+    hidratarFormulario();
+    const b=$("btnGenerar"); if(b){b.disabled=false;b.innerHTML='<i data-lucide="check-circle-2"></i>'+txtBtnGuardar();}
+    state.step=0; $("previewArea").style.display="none"; $("formArea").style.display="block"; showStep();
+}
+function estadoDesdeContenido(c){
     state.tipo_incidente=c.tipo_incidente||"";
     state.fecha=c.fecha_evento||""; state.hora=c.hora_evento||"";
     // empresa/contrato/gerencia/dirección se guardan en MAYÚSCULAS: los mapeamos de
@@ -2195,12 +2339,7 @@ async function cargarInforme(folio){
     state.acciones=Array.isArray(c.acciones)?c.acciones.slice():[];
     state.fotos=Array.isArray(c.fotos)?c.fotos.slice():[];
     let ri=CATALOGOS.riesgos.findIndex(r=>r.codigo===c.riesgo_codigo); if(ri<0)ri=CATALOGOS.riesgos.findIndex(r=>up(r.nombre)===up(c.riesgo_nombre||"__x__")); state.riesgo=ri>=0?ri:null;
-    state.informe_id=row.informe_id; state.folio=row.folio; state.version=row.version||1; state.emitido=true; state.modoEdicion=true; state.anio=anioDeFila(row);
     state.acciones.forEach(a=>{if(!acciones.includes(a))acciones.push(a);});
-    state.sucio=false;
-    hidratarFormulario();
-    const b=$("btnGenerar"); if(b){b.disabled=false;b.innerHTML='<i data-lucide="check-circle-2"></i>'+txtBtnGuardar();}
-    state.step=0; $("previewArea").style.display="none"; $("formArea").style.display="block"; showStep();
 }
 function hidratarFormulario(){
   renderSeg(); adaptByType();
@@ -2226,7 +2365,7 @@ function hidratarEmpresaContrato(){
 function limpiarFormulario(){
   Object.assign(state,{step:0,tipo_incidente:"",fecha:"",hora:"",empresa:"",contrato:"",gerencia:"",direccion:"",area:"",lugar:"",
     expA:"",expM:"",antA:"",antM:"",actividad:"",queOcurrio:"",parteCuerpo:"",atencion:"",otros:"",
-    descripcion:"",riesgo:null,acciones:[],fotos:[],folio:null,informe_id:null,version:1,emitido:false,modoEdicion:false,anio:null,sucio:false});
+    descripcion:"",riesgo:null,acciones:[],fotos:[],folio:null,informe_id:null,version:1,emitido:false,modoEdicion:false,anio:null,sucio:false,borrador_id:null});
   acciones.length=0; CATALOGOS.acciones.forEach(a=>acciones.push(a));
   ["fecha","hora","area","lugar","actividad","queOcurrio","parteCuerpo","otros","expA","expM","antA","antM"].forEach(k=>{const el=$(k);if(el)el.value="";});
   if($("descGen")){$("descGen").value=""; $("descGen").placeholder="Completa los campos y presiona «Generar redacción»";}
@@ -2280,7 +2419,7 @@ function initEvents(){
   $("direccion").addEventListener("change",onDireccion);
   $("atencion").addEventListener("change",e=>state.atencion=e.target.value);
   // todo cambio que haga el usuario en el formulario queda marcado como «sin guardar»
-  ["input","change"].forEach(ev=>$("formArea").addEventListener(ev,()=>{state.sucio=true;}));
+  ["input","change"].forEach(ev=>$("formArea").addEventListener(ev,()=>{marcarCambio();}));
 }
 function init(){
   renderStepper();renderSeg();fillEmpresas();fillGerencias();fillDescSelects();adaptByType();renderRiesgos();renderAcciones();renderPhotos();initEvents();showStep();
